@@ -732,6 +732,11 @@
           </div>
 
           <div id="writeFormArea">
+            <div class="result-entry" style="border-color:#64748b; margin-bottom:12px;">
+              <strong style="color:var(--accent-yellow);">第<span id="writingSampleGeneration">?</span>世代の文章の雰囲気サンプル</strong>
+              <p id="writingSampleText" style="margin-top:6px;">サンプルを表示します。</p>
+              <p class="muted" style="margin-top:6px;">※ 書き方の参考用に作成した創作例です。実際の図鑑説明文ではありません。</p>
+            </div>
             <label for="lieInput">いかにも本物の図鑑に書いてありそうな「ウソ説明文」を入力！</label>
             <textarea
               id="lieInput"
@@ -982,21 +987,35 @@
       throw new Error("選択した世代の日本語図鑑説明文が見つかりませんでした。世代を「全世代」に変更してください。");
     }
 
-    async function loadGenerationSamples() {
+    // 世代ごとの文章の雰囲気を示す創作サンプル。
+    // API側の日本語データ有無に左右されず、ロビーと入力画面の両方で必ず表示する。
+    const GENERATION_STYLE_SAMPLES = {
+      1: "からだに でんきを ためる。おどろくと しっぽの さきから ほうでんする。",
+      2: "よるになると すあなから でてくる。なかまと あつまって ひかりを ともしあう。",
+      3: "ほほの ふくろに ためた でんきを つかい まわりの くうきを しんどうさせる。",
+      4: "とくしゅな はねで くうきの ながれを よみ とおくの できごとを さっちする。",
+      5: "はげしく こうふんすると からだから ひかりが あふれ まわりの ものを つつみこむ。",
+      6: "むかしから もりの まもりがみとして つたえられ すがたを みたものには さいわいが おとずれる。",
+      7: "すみかの ちいきによって からだの いろや せいしつが すこしずつ ちがっている。",
+      8: "たいないに やどした エネルギーを ほのおに かえて はなち てきを おしもどす。",
+      9: "あたまの つので じめんの ゆれを かんじ とおくにいる なかまへ しらせる。"
+    };
+
+    function renderGenerationSamples() {
       const target = $("generationSamples");
-      try {
-        const pikachu = await getSpecies(`${POKEAPI}/pokemon-species/25/`);
-        const samples = japaneseDescriptions(pikachu);
-        target.innerHTML = Object.keys(GENERATION_VERSIONS).map(gen => {
-          const text = samples[gen];
-          return `<div style="padding:7px 0;border-bottom:1px solid #334155;">
-            <strong style="color:var(--accent-yellow);">第${gen}世代</strong>
-            <div>${text ? escapeHtml(text) : '<span class="muted">このポケモンの日本語サンプルなし</span>'}</div>
-          </div>`;
-        }).join("");
-      } catch (_) {
-        target.textContent = "サンプルを読み込めませんでした。通信環境をご確認ください。";
-      }
+      target.innerHTML = Object.entries(GENERATION_STYLE_SAMPLES).map(([gen, sample]) => `
+        <div style="padding:7px 0;border-bottom:1px solid #334155;">
+          <strong style="color:var(--accent-yellow);">第${gen}世代風</strong>
+          <div>${escapeHtml(sample)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderWritingSample(generation) {
+      const gen = Number(generation) || 1;
+      $("writingSampleGeneration").textContent = String(gen);
+      $("writingSampleText").textContent =
+        GENERATION_STYLE_SAMPLES[gen] || GENERATION_STYLE_SAMPLES[1];
     }
 
     const AVATARS = ["🔴", "🔵", "🟡", "🟢", "🟣", "⚡"];
@@ -1086,15 +1105,6 @@
         });
         picker.appendChild(btn);
       });
-    }
-
-    function pickNextPrompt(usedIds = []) {
-      const usedSet = new Set(usedIds);
-      let pool = POKEDEX_PRESETS.map((p, idx) => ({ ...p, id: idx })).filter((p) => !usedSet.has(p.id));
-      if (pool.length === 0) {
-        pool = POKEDEX_PRESETS.map((p, idx) => ({ ...p, id: idx }));
-      }
-      return pool[Math.floor(Math.random() * pool.length)];
     }
 
     function withTimeout(promise, ms = 8000) {
@@ -1412,6 +1422,7 @@
         $("writePokeNum").textContent = prompt.no;
         $("writePokeName").textContent = prompt.name;
         $("writePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
+        renderWritingSample(prompt.generation || 1);
 
         $("writeFormArea").classList.toggle("hidden", mySubmitted);
         $("writeSubmittedArea").classList.toggle("hidden", !mySubmitted);
@@ -1636,7 +1647,7 @@
     $("backLobbyBtn").addEventListener("click", () => leaveRoom(true));
 
     initAvatars();
-    loadGenerationSamples();
+    renderGenerationSamples();
   </script>
 </body>
 </html>
