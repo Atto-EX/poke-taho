@@ -1,0 +1,2033 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>図鑑たほいや - 身内向けパーティーゲーム</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: DotGothic16 & Noto Sans JP -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --dex-red: #DC0A2D;
+      --dex-dark-red: #8B0016;
+      --dex-screen-bg: #E3F1E8;
+      --dex-screen-border: #232323;
+      --dex-blue: #28AAFD;
+    }
+
+    body {
+      font-family: 'Noto Sans JP', sans-serif;
+      background-color: #1a1c23;
+      background-image: radial-gradient(#2c303d 1px, transparent 1px);
+      background-size: 20px 20px;
+      color: #1f2937;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-dot {
+      font-family: 'DotGothic16', monospace;
+    }
+
+    /* 図鑑外装の立体感 */
+    .pokedex-shell {
+      background: linear-gradient(145deg, #e61538 0%, #c80828 100%);
+      box-shadow: 
+        0 20px 40px rgba(0, 0, 0, 0.5),
+        inset 0 2px 4px rgba(255, 255, 255, 0.4),
+        inset 0 -6px 12px rgba(100, 0, 15, 0.6);
+      border: 3px solid #7a0014;
+    }
+
+    /* 青いメインレンズの輝き */
+    .camera-lens {
+      background: radial-gradient(circle at 35% 35%, #8ce0ff 0%, #1d9bf0 45%, #004e89 85%, #00294d 100%);
+      box-shadow: 
+        0 0 15px rgba(40, 170, 253, 0.7),
+        inset 0 2px 6px rgba(255, 255, 255, 0.9);
+      border: 4px solid #f3f4f6;
+    }
+
+    .camera-lens-glare {
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0) 60%);
+    }
+
+    /* LEDランプ */
+    .led-red { background: radial-gradient(circle at 30% 30%, #ff8a8a, #dc2626); box-shadow: 0 0 6px #ef4444; }
+    .led-yellow { background: radial-gradient(circle at 30% 30%, #fef08a, #eab308); box-shadow: 0 0 6px #facc15; }
+    .led-green { background: radial-gradient(circle at 30% 30%, #86efac, #16a34a); box-shadow: 0 0 6px #22c55e; }
+
+    /* 液晶モニターベゼル */
+    .screen-bezel {
+      background-color: #dedede;
+      box-shadow: 
+        inset 0 2px 3px rgba(255, 255, 255, 0.8),
+        0 6px 12px rgba(0, 0, 0, 0.35);
+      border: 2px solid #9ca3af;
+    }
+
+    /* 液晶画面本体 */
+    .lcd-screen {
+      background-color: #f4f8f6;
+      background-image: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.03) 50%);
+      background-size: 100% 4px;
+      border: 3px solid #262626;
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+
+    /* レトロボタン効果 */
+    .btn-dex {
+      transition: all 0.1s ease;
+      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-dex:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
+    }
+    .btn-dex:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* パルスアニメーション */
+    @keyframes lensPulse {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.25); }
+    }
+    .lens-active {
+      animation: lensPulse 2s infinite ease-in-out;
+    }
+
+    /* フェードイン */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    /* カスタムスクロールバー */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #e5e7eb;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #9ca3af;
+      border-radius: 4px;
+    }
+
+    /* 表彰台アニメーション */
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    .animate-bounce-slow {
+      animation: bounceSlow 2s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-between p-2 sm:p-4 md:p-6">
+
+  <!-- メイン図鑑筐体 -->
+  <div class="pokedex-shell w-full max-w-3xl rounded-3xl p-3 sm:p-5 md:p-6 my-auto relative">
+    
+    <!-- 図鑑上部ヘッダー（レンズ・LED・タイトル・ミュートボタン） -->
+    <header class="flex items-center justify-between pb-3 sm:pb-4 border-b-4 border-[#8b0016] mb-4">
+      <div class="flex items-center space-x-3 sm:space-x-4">
+        <!-- メイン青いレンズ -->
+        <div id="main-lens" class="camera-lens w-12 h-12 sm:w-16 sm:h-16 rounded-full relative flex-shrink-0">
+          <div class="camera-lens-glare w-5 h-5 sm:w-7 sm:h-7 rounded-full absolute top-1.5 left-2"></div>
+        </div>
+        <!-- 3色LED -->
+        <div class="flex flex-col space-y-1.5">
+          <div class="flex space-x-2">
+            <span class="led-red w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border border-black/30"></span>
+            <span class="led-yellow w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border border-black/30"></span>
+            <span class="led-green w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full border border-black/30"></span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <h1 class="font-dot text-white text-lg sm:text-2xl font-bold tracking-wider drop-shadow">
+              図鑑たほいや
+            </h1>
+            <span id="mode-badge" class="hidden text-[10px] sm:text-xs font-bold bg-black/40 text-yellow-300 px-2 py-0.5 rounded-full border border-yellow-400/40">
+              MODE
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右上コントロール（ホーム戻る / サウンド切替） -->
+      <div class="flex items-center space-x-2">
+        <button id="btn-home" onclick="confirmReturnHome()" title="タイトルへ戻る"
+          class="hidden btn-dex bg-gray-800 hover:bg-gray-700 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-bold flex items-center space-x-1 border border-gray-600">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+          </svg>
+          <span class="hidden sm:inline">TOP</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" title="効果音 ON/OFF"
+          class="btn-dex bg-gray-800 hover:bg-gray-700 text-white p-2 sm:px-3 sm:py-2 rounded-xl text-xs font-bold flex items-center space-x-1 border border-gray-600">
+          <span id="sound-icon">🔊</span>
+          <span id="sound-label" class="hidden sm:inline">SE ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- メイン液晶モニターベゼル -->
+    <div class="screen-bezel rounded-2xl p-2.5 sm:p-4 relative">
+      <!-- モニター上部飾りドット -->
+      <div class="flex justify-center space-x-3 mb-2">
+        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+      </div>
+
+      <!-- 液晶画面エリア（ここに各画面を描画） -->
+      <main id="app-screen" class="lcd-screen rounded-xl p-3 sm:p-6 min-h-[420px] flex flex-col justify-between relative overflow-hidden">
+        <!-- コンテンツはJSで動的にレンダリング -->
+      </main>
+
+      <!-- モニター下部装飾（赤いボタンとスピーカースリット） -->
+      <div class="flex items-center justify-between mt-3 px-2">
+        <div class="flex items-center space-x-2">
+          <div class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-red-600 border-2 border-red-900 shadow-inner"></div>
+          <span id="status-bar-text" class="font-dot text-xs text-gray-600 truncate max-w-[180px] sm:max-w-xs">
+            READY...
+          </span>
+        </div>
+        <!-- スピーカー風スリット -->
+        <div class="flex flex-col space-y-1 w-12 sm:w-16">
+          <div class="h-1 bg-gray-500 rounded-full"></div>
+          <div class="h-1 bg-gray-500 rounded-full"></div>
+          <div class="h-1 bg-gray-500 rounded-full"></div>
+          <div class="h-1 bg-gray-500 rounded-full"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 図鑑下部装飾（十字キー風・ボタン風アクセント） -->
+    <div class="hidden sm:flex items-center justify-between mt-4 px-4 text-white/80">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 rounded-full bg-gray-900 border-2 border-gray-700 shadow-md flex items-center justify-center">
+          <div class="w-3 h-3 rounded-full bg-gray-700"></div>
+        </div>
+        <div class="flex space-x-2">
+          <div class="w-12 h-3 rounded-full bg-red-900 border border-red-950"></div>
+          <div class="w-12 h-3 rounded-full bg-blue-600 border border-blue-900"></div>
+        </div>
+      </div>
+      <!-- 十字キーSVG -->
+      <svg class="w-14 h-14 text-gray-900 drop-shadow" viewBox="0 0 60 60" fill="currentColor">
+        <path d="M22 4h16v18h18v16H38v18H22V38H4V22h18V4z" stroke="#374151" stroke-width="2"/>
+        <circle cx="30" cy="30" r="4" fill="#374151"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 控えめなフッター（非公式ファンメイド表記） -->
+  <footer class="mt-4 text-center text-[11px] text-gray-400 max-w-2xl px-4 leading-relaxed">
+    ※本ツールは「たほいや」のルールで遊ぶための非公式ファンメイド・パーティーゲームツールです。<br class="hidden sm:inline">
+    株式会社ポケモン・任天堂・クリーチャーズ・ゲームフリーク等とは一切関係ありません。身内での娯楽目的でご利用ください。
+  </footer>
+
+  <!-- カスタムモーダル（alert/confirm代替） -->
+  <div id="custom-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+    <div class="bg-white border-4 border-gray-800 rounded-2xl max-w-md w-full p-5 shadow-2xl animate-fade-in">
+      <div class="flex items-center space-x-2 mb-3">
+        <span class="w-3 h-3 rounded-full bg-red-600"></span>
+        <h3 id="modal-title" class="font-bold text-lg text-gray-900">確認</h3>
+      </div>
+      <p id="modal-message" class="text-sm text-gray-700 whitespace-pre-line mb-5 leading-relaxed"></p>
+      <div id="modal-buttons" class="flex justify-end space-x-2">
+        <!-- ボタンはJSで生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase & ゲームロジック -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. 内蔵お題データベース（36種類の意外性あふれる図鑑説明文セット）
+    // =========================================================================
+    const PRESET_POKEMON = [
+      {
+        dexNo: "No.0079",
+        name: "ヤドン",
+        category: "まぬけポケモン",
+        type: "みず・エスパー",
+        entry: "いつも ボーッとしていて なにを かんがえているか わからない。 しっぽで エサを つるのが とくい。"
+      },
+      {
+        dexNo: "No.0054",
+        name: "コダック",
+        category: "あひるポケモン",
+        type: "みず",
+        entry: "いつも ずつうに なやまされている。 この ずつうが はげしくなると ふしぎな ちからを つかいはじめる。"
+      },
+      {
+        dexNo: "No.0104",
+        name: "カラカラ",
+        category: "こどくポケモン",
+        type: "じめん",
+        entry: "しにわかれた ははおやの ホネを あたまに かぶっている。 さびしいときに おおごえで なくという。"
+      },
+      {
+        dexNo: "No.0094",
+        name: "ゲンガー",
+        category: "シャドーポケモン",
+        type: "ゴースト・どく",
+        entry: "まよなか ひとけのない まちかどで じぶんの かげが じぶんを おいぬいていったら それは ゲンガーが かげに なりすましているのだ。"
+      },
+      {
+        dexNo: "No.0195",
+        name: "ヌオー",
+        category: "みずうおポケモン",
+        type: "みず・じめん",
+        entry: "のんびりとした せいかくで きままに およいでは いつも ふなぞこに あたまを ぶつけている。"
+      },
+      {
+        dexNo: "No.0778",
+        name: "ミミッキュ",
+        category: "ばけのかわポケモン",
+        type: "ゴースト・フェアリー",
+        entry: "さびしがりやで にんげんと なかよくなりたくて ピカチュウに にせた ボロぬのを かぶっている。 なかみを みた ものは なぞの やまいにかかる。"
+      },
+      {
+        dexNo: "No.0980",
+        name: "ドオー",
+        category: "とげうおポケモン",
+        type: "どく・じめん",
+        entry: "てきに おそわれると たいないから ふとい トゲを つきだして はんげきする。 いのちがけの わざだ。"
+      },
+      {
+        dexNo: "No.0959",
+        name: "デカヌチャン",
+        category: "ハンマーポケモン",
+        type: "フェアリー・はがね",
+        entry: "ちのうが たかく とても ごうかい。 いわを ハンマーで なぐりつけて とばし そらをとぶ アーマーガアを ねらう。"
+      },
+      {
+        dexNo: "No.1000",
+        name: "サーフゴー",
+        category: "たからものポケモン",
+        type: "はがね・ゴースト",
+        entry: "1000まいの コインが かさなりあって うまれたと いわれる。 ひととの なかが よく すぐ うちとける。"
+      },
+      {
+        dexNo: "No.0047",
+        name: "パラセクト",
+        category: "きのこポケモン",
+        type: "むし・くさ",
+        entry: "むしの からだより おおきくなった キノコの いしで かつどうする。 しめった ばしょを このむという。"
+      },
+      {
+        dexNo: "No.0097",
+        name: "スリーパー",
+        category: "さいみんポケモン",
+        type: "エスパー",
+        entry: "ふりこのような ものを もちあるく。 こどもに さいみんじゅつを かけて どこかへ つれさる じけんが あった。"
+      },
+      {
+        dexNo: "No.0425",
+        name: "フワンテ",
+        category: "ふうせんポケモン",
+        type: "ゴースト・ひこう",
+        entry: "ちいさな こどもの てを ひっぱり あのよへ つれさろうとする。 おもい ことは きらいで ぜんぜん うごかない。"
+      },
+      {
+        dexNo: "No.0325",
+        name: "バネブー",
+        category: "ばねポケモン",
+        type: "エスパー",
+        entry: "しっぽを バネのかわりにして いつも はねまわっている。 はねるのを やめると しんぞうが とまってしまう。"
+      },
+      {
+        dexNo: "No.0129",
+        name: "コイキング",
+        category: "さかなポケモン",
+        type: "みず",
+        entry: "ちからも スピードも ほとんど ダメ。 せかいで いちばん よわくて なさけない ポケモンだ。"
+      },
+      {
+        dexNo: "No.0132",
+        name: "メタモン",
+        category: "へんしんポケモン",
+        type: "ノーマル",
+        entry: "さいぼうの そしきを いっしゅんで くみかえて みたもの そっくりに へんしんする のうりょくを もつ。"
+      },
+      {
+        dexNo: "No.0202",
+        name: "ソーナンス",
+        category: "がまんポケモン",
+        type: "エスパー",
+        entry: "くろい しっぽを ひっしに かくすのは しっぽに ひみつが ある しょうこ。 じぶんからは こうげきしない。"
+      },
+      {
+        dexNo: "No.0292",
+        name: "ヌケニン",
+        category: "ぬけがらポケモン",
+        type: "むし・ゴースト",
+        entry: "しんかするとき いつのまにか モンスターボールの なかに はいっていた ぬけがら。 せなかの すきまを のぞくと たましいを すいとられる。"
+      },
+      {
+        dexNo: "No.0601",
+        name: "ギギギアル",
+        category: "はぐるまポケモン",
+        type: "はがね",
+        entry: "あかい コアの ついた はぐるまを こうそく かいてんさせて エネルギーを じゅうてんし うちだす。"
+      },
+      {
+        dexNo: "No.0820",
+        name: "ヨクバリス",
+        category: "よくばりポケモン",
+        type: "ノーマル",
+        entry: "しっぽに きのみを ためこむ。 つめこみすぎて ぽろぽろ おとすが にぶいので きづかない。"
+      },
+      {
+        dexNo: "No.0854",
+        name: "ヤバチャ",
+        category: "こうちゃポケモン",
+        type: "ゴースト",
+        entry: "さめきった こうちゃに たましいが やどり ポケモンになった。 のんだ あいての せいきを すいとる。"
+      },
+      {
+        dexNo: "No.0869",
+        name: "マホイップ",
+        category: "クリームポケモン",
+        type: "フェアリー",
+        entry: "しんらいする トレーナーには じぶんの クリームで デコレーションした きのみを ふるまってくれる。"
+      },
+      {
+        dexNo: "No.0845",
+        name: "ウッウ",
+        category: "うのみポケモン",
+        type: "ひこう・みず",
+        entry: "エサを まるのみにする せいしつ。 まちがえて ほかの ポケモンを くわえてしまい あわてて はきだす。"
+      },
+      {
+        dexNo: "No.0887",
+        name: "ドラパルト",
+        category: "ステルスポケモン",
+        type: "ドラゴン・ゴースト",
+        entry: "つのの あなに ドラメシヤを いれて くらしている。 たたかいになると マッハの スピードで ドラメシヤを うつ。"
+      },
+      {
+        dexNo: "No.0978",
+        name: "シャリタツ",
+        category: "ぎたいポケモン",
+        type: "ドラゴン・みず",
+        entry: "よわった ふりをして えものを おびきよせ 仲間である ヘイラッシャと れんけいして しとめる ずるがしこい ポケモン。"
+      },
+      {
+        dexNo: "No.0999",
+        name: "コレクレー",
+        category: "たからばこポケモン",
+        type: "ゴースト",
+        entry: "1500ねんまえに たからばこの なかで うまれた。 たからを ぬすもうとする ふとどきものの せいきを すいとる。"
+      },
+      {
+        dexNo: "No.0963",
+        name: "ナミイルカ",
+        category: "イルカポケモン",
+        type: "みず",
+        entry: "しっぽの リングで なかまと あそぶのが すき。 ひとに なつきやすく とても こうきしんが つよい。"
+      },
+      {
+        dexNo: "No.0971",
+        name: "ボチ",
+        category: "おばけいぬポケモン",
+        type: "ゴースト",
+        entry: "ひとと かかわることなく いのちを おとした やせいの いぬポケモンが うまれかわった すがた。 ちょっと かまっただけで いつまでも ついてくる。"
+      },
+      {
+        dexNo: "No.0957",
+        name: "カヌチャン",
+        category: "かなうちポケモン",
+        type: "フェアリー・はがね",
+        entry: "てづくりの ハンマーを ふりまわして みを まもるが きんぞくを たべる ポケモンには よく うばわれる。"
+      },
+      {
+        dexNo: "No.0328",
+        name: "ナックラー",
+        category: "ありじごくポケモン",
+        type: "じめん",
+        entry: "さばくに すりばちじょうの あなを ほり えものが おちてくるのを じっと まっている。 あごの ちからは いわも くだく。"
+      },
+      {
+        dexNo: "No.0442",
+        name: "ミカルゲ",
+        category: "ふういんポケモン",
+        type: "ゴースト・あく",
+        entry: "500ねんまえに わるさを したため いわの われめに からだを つなぎとめられて しまった 108の たましい。"
+      },
+      {
+        dexNo: "No.0213",
+        name: "ツボツボ",
+        category: "はっこうポケモン",
+        type: "むし・いわ",
+        entry: "こうらの なかに きのみを ためこんでいる。 いつのまにか 発酵して おいしい ジュースに かわっている。"
+      },
+      {
+        dexNo: "No.0101",
+        name: "マルマイン",
+        category: "ボールポケモン",
+        type: "でんき",
+        entry: "ありあまる でんきエネルギーを ためこんでいるため ちょっとした しげきで だいばくはつを おこす。"
+      },
+      {
+        dexNo: "No.0562",
+        name: "デスマス",
+        category: "たましいポケモン",
+        type: "ゴースト",
+        entry: "もっている マスクは にんげんだった ときの かお。 たまに じっと みつめては ないている。"
+      },
+      {
+        dexNo: "No.0618",
+        name: "マッギョ",
+        category: "トラップポケモン",
+        type: "じめん・でんき",
+        entry: "うみべの どろに うまって えものを まつ。 えものが さわると でんきを ながして しびれさせる。"
+      },
+      {
+        dexNo: "No.0771",
+        name: "ナマコブシ",
+        category: "なまこポケモン",
+        type: "みず",
+        entry: "くちから ないぞうを とびださせて えものを とらえたり てきと たたかったりする 生態が 観光客に にんき。"
+      },
+      {
+        dexNo: "No.0915",
+        name: "グルトン",
+        category: "ぶたポケモン",
+        type: "ノーマル",
+        entry: "すぐれた はなを いかして いつも エサを さがしている。 きんにくしつで ぜんぜん ふとっていない。"
+      }
+    ];
+
+    // アバター定義（モンスターボール風カラーバッジ）
+    const AVATARS = [
+      { id: 'poke', label: 'モンスター', bg: 'bg-red-600', ring: 'border-red-900', dot: 'bg-white' },
+      { id: 'great', label: 'スーパー', bg: 'bg-blue-600', ring: 'border-blue-900', dot: 'bg-red-400' },
+      { id: 'ultra', label: 'ハイパー', bg: 'bg-gray-900', ring: 'border-yellow-500', dot: 'bg-yellow-400' },
+      { id: 'master', label: 'マスター', bg: 'bg-purple-700', ring: 'border-pink-400', dot: 'bg-pink-300' },
+      { id: 'safari', label: 'サファリ', bg: 'bg-emerald-600', ring: 'border-emerald-900', dot: 'bg-amber-200' },
+      { id: 'premier', label: 'プレミア', bg: 'bg-white', ring: 'border-red-600', dot: 'bg-red-600' }
+    ];
+
+    function renderAvatarBadge(avatarId, sizeClass = 'w-6 h-6') {
+      const av = AVATARS.find(a => a.id === avatarId) || AVATARS[0];
+      return `
+        <span class="${sizeClass} rounded-full ${av.bg} border-2 ${av.ring} inline-flex items-center justify-center flex-shrink-0 shadow-xs relative overflow-hidden">
+          <span class="w-full h-[2px] bg-black/40 absolute"></span>
+          <span class="w-2 h-2 rounded-full ${av.dot} border border-black/50 z-10"></span>
+        </span>
+      `;
+    }
+
+    // =========================================================================
+    // 2. Web Audio API 効果音エンジン（レトロシンセ）
+    // =========================================================================
+    class RetroSound {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      playTone(freq, type = 'square', duration = 0.08, delay = 0, vol = 0.1) {
+        if (this.muted) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {
+          // オーディオ再生エラーは無視
+        }
+      }
+
+      beep() {
+        this.playTone(880, 'square', 0.06, 0, 0.08);
+      }
+
+      confirm() {
+        this.playTone(660, 'square', 0.07, 0, 0.09);
+        this.playTone(990, 'square', 0.12, 0.07, 0.09);
+      }
+
+      cancel() {
+        this.playTone(440, 'sawtooth', 0.08, 0, 0.08);
+        this.playTone(330, 'sawtooth', 0.1, 0.07, 0.08);
+      }
+
+      fanfare() {
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((n, i) => {
+          this.playTone(n, 'square', i === 3 ? 0.3 : 0.1, i * 0.09, 0.1);
+        });
+      }
+
+      reveal() {
+        this.playTone(330, 'triangle', 0.1, 0, 0.12);
+        this.playTone(440, 'triangle', 0.1, 0.08, 0.12);
+        this.playTone(554.37, 'triangle', 0.1, 0.16, 0.12);
+        this.playTone(659.25, 'square', 0.25, 0.24, 0.12);
+      }
+    }
+
+    const sfx = new RetroSound();
+
+    window.toggleSound = () => {
+      sfx.muted = !sfx.muted;
+      const icon = document.getElementById('sound-icon');
+      const label = document.getElementById('sound-label');
+      if (sfx.muted) {
+        icon.textContent = '🔇';
+        label.textContent = 'SE OFF';
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = 'SE ON';
+        sfx.beep();
+      }
+    };
+
+    // =========================================================================
+    // 4. ゲーム状態管理（GM不要・完全自律マルチプレイヤー同期ステート）
+    // =========================================================================
+    const state = {
+      mode: null, // 'online' | 'local'
+      phase: 'HOME', // HOME, ONLINE_LOBBY, LOCAL_SETUP, WRITING_PASS, WRITING, VOTING_PASS, VOTING, REVEAL, FINAL_RESULT
+      round: 1,
+      maxRounds: 5, // 3, 5, 7, 0(無限)
+      deceivePoints: 1, // 騙した時のポイント（1 or 2）
+      usedTopicNames: [],
+
+      // プレイヤーリスト: [{ id, name, avatar, score, lastGain, streak }]
+      players: [],
+
+      // ラウンドデータ（自動選出）
+      topic: {
+        dexNo: '',
+        name: '',
+        category: '',
+        type: '',
+        realEntry: ''
+      },
+      // entries: [{ id, authorId, authorName, authorAvatar, text, isReal }]
+      entries: [],
+      // votes: { voterId: entryId }
+      votes: {},
+
+      // ローカル持ち回り進行用インデックス
+      turnQueue: [],
+      currentTurnIdx: 0,
+
+      // オンライン用
+      online: {
+        roomId: '',
+        myId: '',
+        myName: '',
+        myAvatar: 'poke',
+        unsubscribe: null,
+        db: null,
+        auth: null,
+        user: null,
+        appId: 'default-app-id'
+      }
+    };
+
+    // =========================================================================
+    // 5. Firebase 初期化（オンライン同期モード用）
+    // =========================================================================
+    let firebaseReady = false;
+    async function initFirebase() {
+      if (firebaseReady) return true;
+      try {
+        if (typeof __firebase_config === 'undefined') {
+          return false;
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.online.appId = appId;
+        state.online.auth = auth;
+        state.online.db = db;
+        state.online.user = auth.currentUser;
+        state.online.myId = auth.currentUser?.uid || ('user_' + Math.random().toString(36).slice(2, 9));
+        firebaseReady = true;
+        return true;
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        return false;
+      }
+    }
+
+    function cleanupOnline() {
+      if (state.online.unsubscribe) {
+        state.online.unsubscribe();
+        state.online.unsubscribe = null;
+      }
+    }
+
+    // =========================================================================
+    // 6. ユーティリティ関数
+    // =========================================================================
+    function escapeHtml(str) {
+      if (!str) return '';
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function updateHeaderUI() {
+      const btnHome = document.getElementById('btn-home');
+      const modeBadge = document.getElementById('mode-badge');
+      const mainLens = document.getElementById('main-lens');
+      const statusText = document.getElementById('status-bar-text');
+
+      if (state.phase === 'HOME') {
+        btnHome.classList.add('hidden');
+        modeBadge.classList.add('hidden');
+        mainLens.classList.remove('lens-active');
+        statusText.textContent = 'SELECT GAME MODE...';
+      } else {
+        btnHome.classList.remove('hidden');
+        modeBadge.classList.remove('hidden');
+        mainLens.classList.add('lens-active');
+        const roundStr = state.maxRounds > 0 ? `R${state.round}/${state.maxRounds}` : `R${state.round}`;
+        if (state.mode === 'local') {
+          modeBadge.textContent = '1画面持ち回り';
+          statusText.textContent = `${roundStr} | GM不要・全員参加`;
+        } else {
+          modeBadge.textContent = `ROOM: ${state.online.roomId}`;
+          statusText.textContent = `[${state.online.roomId}] ${roundStr} | SYNC`;
+        }
+      }
+    }
+
+    function resetToHome() {
+      state.mode = null;
+      state.phase = 'HOME';
+      state.round = 1;
+      state.usedTopicNames = [];
+      state.online.roomId = '';
+      render();
+    }
+
+    // 自動お題選出ヘルパー（重複なし）
+    function pickNextAutoTopic(usedNames = []) {
+      let candidates = PRESET_POKEMON.filter(p => !usedNames.includes(p.name));
+      let nextUsed = [...usedNames];
+      if (candidates.length === 0) {
+        nextUsed = [];
+        candidates = PRESET_POKEMON;
+      }
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      nextUsed.push(chosen.name);
+      return {
+        topic: {
+          dexNo: chosen.dexNo,
+          name: chosen.name,
+          category: chosen.category,
+          type: chosen.type,
+          realEntry: chosen.entry
+        },
+        usedTopicNames: nextUsed
+      };
+    }
+
+    // =========================================================================
+    // 6. 画面レンダリングルーター
+    // =========================================================================
+    function render() {
+      updateHeaderUI();
+      const screen = document.getElementById('app-screen');
+      screen.innerHTML = '';
+
+      switch (state.phase) {
+        case 'HOME':
+          renderHome(screen);
+          break;
+        case 'ONLINE_LOBBY':
+          renderOnlineLobby(screen);
+          break;
+        case 'LOCAL_SETUP':
+          renderLocalSetup(screen);
+          break;
+        case 'WRITING_PASS':
+          renderPassScreen(screen, 'WRITING');
+          break;
+        case 'WRITING':
+          renderWriting(screen);
+          break;
+        case 'VOTING_PASS':
+          renderPassScreen(screen, 'VOTING');
+          break;
+        case 'VOTING':
+          renderVoting(screen);
+          break;
+        case 'REVEAL':
+          renderReveal(screen);
+          break;
+        case 'FINAL_RESULT':
+          renderFinalResult(screen);
+          break;
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 1: タイトル＆ルール説明画面
+    // -------------------------------------------------------------------------
+    function renderHome(container) {
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-4">
+          <!-- タイトルバナー -->
+          <div class="bg-white border-2 border-gray-800 rounded-xl p-3.5 shadow-xs text-center relative overflow-hidden">
+            <div class="inline-flex items-center space-x-2 bg-red-100 text-red-700 text-xs font-bold px-3 py-1 rounded-full mb-1.5">
+              <span>⚡ GM不要・全員参加型リアルタイム同期</span>
+            </div>
+            <h2 class="font-dot text-2xl sm:text-3xl font-bold text-gray-900 tracking-wide mb-1">
+              本物の図鑑説明文はどれだ！？
+            </h2>
+            <p class="text-xs sm:text-sm text-gray-600">
+              システムが自動でポケモンを出題！<br class="sm:hidden">司会者なしで<strong>全員がウソを書き、全員で推理する</strong>ブラフゲーム！
+            </p>
+          </div>
+
+          <!-- 遊び方3ステップ -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left">
+            <div class="bg-white/90 border border-gray-300 rounded-xl p-2.5">
+              <div class="font-dot text-red-600 font-bold text-xs sm:text-sm mb-0.5">① 自動でポケモン出題</div>
+              <p class="text-[11px] sm:text-xs text-gray-700 leading-relaxed">
+                図鑑が自動でお題を決定！全員に<strong>「名前・分類・タイプ」だけ</strong>が表示されます。
+              </p>
+            </div>
+            <div class="bg-white/90 border border-gray-300 rounded-xl p-2.5">
+              <div class="font-dot text-blue-600 font-bold text-xs sm:text-sm mb-0.5">② 全員でウソを捏造</div>
+              <p class="text-[11px] sm:text-xs text-gray-700 leading-relaxed">
+                全員が同時に「それっぽいウソの生態」を作成！全員提出で自動的に投票へ進みます。
+              </p>
+            </div>
+            <div class="bg-white/90 border border-gray-300 rounded-xl p-2.5">
+              <div class="font-dot text-emerald-600 font-bold text-xs sm:text-sm mb-0.5">③ 一斉投票＆採点</div>
+              <p class="text-[11px] sm:text-xs text-gray-700 leading-relaxed">
+                本物を見破れば<strong>+2点</strong>！自分のウソに誰かが騙されれば1票につき<strong>+1〜2点</strong>！
+              </p>
+            </div>
+          </div>
+
+          <!-- モード選択ボタン -->
+          <div class="space-y-2.5 pt-1">
+            <button onclick="selectMode('online')"
+              class="btn-dex w-full bg-blue-600 hover:bg-blue-700 text-white rounded-2xl p-4 text-left flex items-center justify-between border-2 border-blue-900">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xl">🌐</span>
+                  <span class="font-bold text-base sm:text-lg">各自のスマホ・PCで同期（合言葉ルーム）</span>
+                </div>
+                <p class="text-xs text-blue-100 mt-0.5">
+                  離れた身内と各自の端末でリアルタイム同期！全員提出・投票で自動進行
+                </p>
+              </div>
+              <span class="font-dot text-xl">▶</span>
+            </button>
+
+            <button onclick="selectMode('local')"
+              class="btn-dex w-full bg-red-600 hover:bg-red-700 text-white rounded-2xl p-3.5 text-left flex items-center justify-between border-2 border-red-900">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-lg">📱</span>
+                  <span class="font-bold text-sm sm:text-base">1台の端末で持ち回り（オフライン用）</span>
+                </div>
+                <p class="text-[11px] text-red-100 mt-0.5">
+                  1台のスマホを順番に渡して遊ぶパス＆プレイモード
+                </p>
+              </div>
+              <span class="font-dot text-lg">▶</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.selectMode = async (mode) => {
+      sfx.confirm();
+      state.mode = mode;
+      if (mode === 'local') {
+        if (state.players.length === 0) {
+          state.players = [
+            { id: 'p1', name: 'プレイヤー1', avatar: 'poke', score: 0, lastGain: 0, streak: 0 },
+            { id: 'p2', name: 'プレイヤー2', avatar: 'great', score: 0, lastGain: 0, streak: 0 },
+            { id: 'p3', name: 'プレイヤー3', avatar: 'ultra', score: 0, lastGain: 0, streak: 0 }
+          ];
+        }
+        state.phase = 'LOCAL_SETUP';
+        render();
+      } else {
+        const ok = await initFirebase();
+        if (!ok) {
+          showModal('接続エラー', 'オンライン機能（クラウド同期）の初期化に失敗しました。「1台の端末で持ち回り」モードをご利用ください。');
+          return;
+        }
+        state.phase = 'ONLINE_LOBBY';
+        render();
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 2A: ローカル持ち回り・プレイヤー設定画面（GM不要）
+    // -------------------------------------------------------------------------
+    function renderLocalSetup(container) {
+      const playerListHtml = state.players.map((p, idx) => `
+        <div class="flex items-center space-x-2 bg-white border border-gray-300 rounded-xl p-2">
+          <button type="button" onclick="cycleLocalAvatar(${idx})" title="アイコン変更" class="flex-shrink-0">
+            ${renderAvatarBadge(p.avatar, 'w-6 h-6')}
+          </button>
+          <input type="text" value="${escapeHtml(p.name)}" maxlength="12"
+            onchange="updateLocalPlayerName(${idx}, this.value)"
+            placeholder="プレイヤー名"
+            class="flex-1 text-sm font-bold text-gray-800 bg-transparent focus:outline-none px-1 min-w-0" />
+          ${state.players.length > 2 ? `
+            <button onclick="removeLocalPlayer(${idx})" class="text-gray-400 hover:text-red-600 p-1 text-sm font-bold" title="削除">✕</button>
+          ` : ''}
+        </div>
+      `).join('');
+
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h2 class="font-dot text-base sm:text-lg font-bold text-gray-900 flex items-center space-x-1.5">
+                <span>👥</span>
+                <span>参加トレーナー登録（2〜10人）</span>
+              </h2>
+              ${state.players.length < 10 ? `
+                <button onclick="addLocalPlayer()" class="btn-dex bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-xl">
+                  ＋ 追加
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto pr-1">
+              ${playerListHtml}
+            </div>
+          </div>
+
+          <!-- ルールオプション -->
+          <div class="bg-white border border-gray-300 rounded-xl p-3 space-y-2 text-xs sm:text-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-700">🔄 ラウンド数設定</span>
+              <select onchange="state.maxRounds = Number(this.value)" class="border border-gray-300 rounded-lg px-2 py-1 font-bold text-gray-800 bg-gray-50">
+                <option value="3" ${state.maxRounds === 3 ? 'selected' : ''}>全 3 ラウンド</option>
+                <option value="5" ${state.maxRounds === 5 ? 'selected' : ''}>全 5 ラウンド（標準）</option>
+                <option value="7" ${state.maxRounds === 7 ? 'selected' : ''}>全 7 ラウンド</option>
+                <option value="0" ${state.maxRounds === 0 ? 'selected' : ''}>エンドレス（無制限）</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-700">🎭 ウソに騙した時の得点</span>
+              <select onchange="state.deceivePoints = Number(this.value)" class="border border-gray-300 rounded-lg px-2 py-1 font-bold text-gray-800 bg-gray-50">
+                <option value="1" ${state.deceivePoints === 1 ? 'selected' : ''}>1票につき +1点（標準）</option>
+                <option value="2" ${state.deceivePoints === 2 ? 'selected' : ''}>1票につき +2点（ハイリスク）</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startLocalGame()"
+            class="btn-dex w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl text-base border-2 border-red-900">
+            自動お題でゲームスタート！ ▶
+          </button>
+        </div>
+      `;
+    }
+
+    window.addLocalPlayer = () => {
+      if (state.players.length >= 10) return;
+      sfx.beep();
+      const num = state.players.length + 1;
+      const av = AVATARS[(num - 1) % AVATARS.length].id;
+      state.players.push({ id: 'p' + Date.now() + num, name: `プレイヤー${num}`, avatar: av, score: 0, lastGain: 0, streak: 0 });
+      render();
+    };
+
+    window.removeLocalPlayer = (idx) => {
+      if (state.players.length <= 2) return;
+      sfx.cancel();
+      state.players.splice(idx, 1);
+      render();
+    };
+
+    window.cycleLocalAvatar = (idx) => {
+      sfx.beep();
+      const curIdx = AVATARS.findIndex(a => a.id === state.players[idx].avatar);
+      state.players[idx].avatar = AVATARS[(curIdx + 1) % AVATARS.length].id;
+      render();
+    };
+
+    window.updateLocalPlayerName = (idx, val) => {
+      const trimmed = val.trim();
+      state.players[idx].name = trimmed || `プレイヤー${idx + 1}`;
+    };
+
+    window.startLocalGame = () => {
+      state.players.forEach((p, i) => {
+        if (!p.name.trim()) p.name = `プレイヤー${i + 1}`;
+        p.score = 0;
+        p.lastGain = 0;
+        p.streak = 0;
+      });
+      state.round = 1;
+      const picked = pickNextAutoTopic([]);
+      state.topic = picked.topic;
+      state.usedTopicNames = picked.usedTopicNames;
+      state.entries = [
+        {
+          id: 'real_entry',
+          authorId: 'SYSTEM',
+          authorName: '【本物】公式図鑑説明文',
+          authorAvatar: 'master',
+          text: state.topic.realEntry,
+          isReal: true
+        }
+      ];
+      state.votes = {};
+      state.turnQueue = state.players.map(p => p.id);
+      state.currentTurnIdx = 0;
+      state.phase = 'WRITING_PASS';
+      sfx.fanfare();
+      render();
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 2B: オンライン同期・合言葉ロビー画面（GM不要・対等ロビー）
+    // -------------------------------------------------------------------------
+    function renderOnlineLobby(container) {
+      if (!state.online.roomId) {
+        const avatarSelectorHtml = AVATARS.map(av => {
+          const selected = state.online.myAvatar === av.id;
+          return `
+            <button type="button" onclick="selectOnlineAvatar('${av.id}')"
+              class="flex flex-col items-center p-1.5 rounded-xl border-2 transition ${selected ? 'border-blue-600 bg-blue-50 scale-105' : 'border-gray-200 bg-white hover:bg-gray-50'}">
+              ${renderAvatarBadge(av.id, 'w-6 h-6')}
+              <span class="text-[10px] font-bold text-gray-700 mt-1">${av.label}</span>
+            </button>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+            <div class="bg-white border-2 border-blue-600 rounded-xl p-3">
+              <h2 class="font-dot text-lg sm:text-xl font-bold text-gray-900 mb-0.5">
+                🌐 オンライン合言葉ルーム
+              </h2>
+              <p class="text-xs text-gray-600">
+                身内と同じ「合言葉」を入力して入室！GM不要で全員同時に遊べます。
+              </p>
+            </div>
+
+            <div class="space-y-2.5 bg-white border border-gray-300 rounded-xl p-3.5">
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">トレーナー名（最大12文字）</label>
+                <input id="online-name-input" type="text" maxlength="12" value="${escapeHtml(state.online.myName)}"
+                  placeholder="例：サトシ / レッド"
+                  class="w-full border-2 border-gray-300 focus:border-blue-500 rounded-xl px-3 py-2 text-sm font-bold outline-none" />
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">ボールアイコン選択</label>
+                <div class="grid grid-cols-6 gap-1.5">
+                  ${avatarSelectorHtml}
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-xs font-bold text-gray-700 mb-1">合言葉（ルームID）</label>
+                <div class="flex space-x-2">
+                  <input id="online-room-input" type="text" maxlength="20"
+                    placeholder="例：kanto151 / minna"
+                    class="flex-1 border-2 border-gray-300 focus:border-blue-500 rounded-xl px-3 py-2 text-sm font-bold outline-none" />
+                  <button onclick="generateRandomRoomId()" type="button"
+                    class="btn-dex bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold px-3 rounded-xl">
+                    自動生成
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="joinOnlineRoom()"
+              class="btn-dex w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl text-base border-2 border-blue-900">
+              ルームに入室する ▶
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 入室済みの待機ロビー（誰でも設定変更＆ゲーム開始可能）
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+          <div class="bg-blue-50 border-2 border-blue-500 rounded-xl p-3 flex items-center justify-between">
+            <div>
+              <div class="text-[11px] font-bold text-blue-700">合言葉（ルームID）を仲間に共有しよう</div>
+              <div class="font-dot text-xl font-bold text-gray-900 tracking-wider">${escapeHtml(state.online.roomId)}</div>
+            </div>
+            <button onclick="copyRoomId()" class="btn-dex bg-white hover:bg-gray-100 border border-blue-300 text-blue-700 text-xs font-bold px-3 py-2 rounded-xl">
+              📋 コピー
+            </button>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="font-bold text-xs sm:text-sm text-gray-800">参加メンバー（${state.players.length} / 10人）</span>
+              <span class="text-[11px] text-emerald-700 font-bold animate-pulse">● リアルタイム同期中</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-36 overflow-y-auto pr-1">
+              ${state.players.map((p) => `
+                <div class="bg-white border ${p.id === state.online.myId ? 'border-blue-500 bg-blue-50/40' : 'border-gray-300'} rounded-xl p-2 flex items-center space-x-2">
+                  ${renderAvatarBadge(p.avatar, 'w-5 h-5')}
+                  <span class="font-bold text-xs sm:text-sm text-gray-900 truncate">${escapeHtml(p.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- ルーム共通設定（誰でも変更可） -->
+          <div class="bg-white border border-gray-300 rounded-xl p-2.5 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-700">🔄 ラウンド数</span>
+              <select onchange="updateOnlineSettings({ maxRounds: Number(this.value) })" class="border border-gray-300 rounded-lg px-2 py-1 font-bold">
+                <option value="3" ${state.maxRounds === 3 ? 'selected' : ''}>全 3 ラウンド</option>
+                <option value="5" ${state.maxRounds === 5 ? 'selected' : ''}>全 5 ラウンド</option>
+                <option value="7" ${state.maxRounds === 7 ? 'selected' : ''}>全 7 ラウンド</option>
+                <option value="0" ${state.maxRounds === 0 ? 'selected' : ''}>無制限</option>
+              </select>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-gray-700">🎭 騙し得点</span>
+              <select onchange="updateOnlineSettings({ deceivePoints: Number(this.value) })" class="border border-gray-300 rounded-lg px-2 py-1 font-bold">
+                <option value="1" ${state.deceivePoints === 1 ? 'selected' : ''}>1票 +1点</option>
+                <option value="2" ${state.deceivePoints === 2 ? 'selected' : ''}>1票 +2点</option>
+              </select>
+            </div>
+          </div>
+
+          <button onclick="startOnlineGame()" ${state.players.length < 2 ? 'disabled' : ''}
+            class="btn-dex w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3.5 rounded-2xl text-sm sm:text-base border-2 border-red-900">
+            ${state.players.length < 2 ? '2人以上集まると開始できます' : `全員揃ったらスタート！（現在 ${state.players.length}人） ▶`}
+          </button>
+        </div>
+      `;
+    }
+
+    window.selectOnlineAvatar = (avId) => {
+      sfx.beep();
+      const nameEl = document.getElementById('online-name-input');
+      if (nameEl) state.online.myName = nameEl.value;
+      state.online.myAvatar = avId;
+      render();
+    };
+
+    window.generateRandomRoomId = () => {
+      sfx.beep();
+      const words = ['pika', 'yadon', 'gengar', 'nuoh', 'metamon', 'koiking', 'mimikkyu', 'dooh'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(100 + Math.random() * 900);
+      document.getElementById('online-room-input').value = `${w}${num}`;
+    };
+
+    window.copyRoomId = () => {
+      sfx.beep();
+      const temp = document.createElement('textarea');
+      temp.value = state.online.roomId;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showModal('コピー完了', `合言葉「${state.online.roomId}」をクリップボードにコピーしました！`);
+    };
+
+    window.joinOnlineRoom = async () => {
+      const nameInput = document.getElementById('online-name-input').value.trim();
+      const rawRoom = document.getElementById('online-room-input').value.trim();
+      if (!nameInput) {
+        showModal('入力エラー', 'トレーナー名を入力してください。');
+        return;
+      }
+      if (!rawRoom) {
+        showModal('入力エラー', '合言葉（ルームID）を入力してください。');
+        return;
+      }
+
+      const roomId = rawRoom.replace(/[\/\.#\$\[\]]/g, '_');
+      state.online.myName = nameInput;
+      state.online.roomId = roomId;
+      sfx.confirm();
+
+      const { db, appId, myId, myAvatar } = state.online;
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+
+      try {
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) {
+            const initialData = {
+              phase: 'ONLINE_LOBBY',
+              round: 1,
+              maxRounds: 5,
+              deceivePoints: 1,
+              players: [{ id: myId, name: nameInput, avatar: myAvatar, score: 0, lastGain: 0, streak: 0 }],
+              topic: { dexNo: '', name: '', category: '', type: '', realEntry: '' },
+              entries: [],
+              votes: {},
+              usedTopicNames: [],
+              updatedAt: Date.now()
+            };
+            transaction.set(roomRef, initialData);
+          } else {
+            const data = snap.data();
+            const players = [...(data.players || [])];
+            const existingIdx = players.findIndex(p => p.id === myId);
+            if (existingIdx >= 0) {
+              players[existingIdx].name = nameInput;
+              players[existingIdx].avatar = myAvatar;
+            } else {
+              if (players.length >= 10) {
+                throw new Error('ROOM_FULL');
+              }
+              players.push({ id: myId, name: nameInput, avatar: myAvatar, score: 0, lastGain: 0, streak: 0 });
+            }
+            transaction.update(roomRef, { players, updatedAt: Date.now() });
+          }
+        });
+
+        // リアルタイムリスナー登録
+        state.online.unsubscribe = onSnapshot(roomRef, (docSnap) => {
+          if (!docSnap.exists()) return;
+          const d = docSnap.data();
+          const prevPhase = state.phase;
+          state.phase = d.phase;
+          state.round = d.round;
+          state.maxRounds = d.maxRounds !== undefined ? d.maxRounds : 5;
+          state.deceivePoints = d.deceivePoints || 1;
+          state.players = d.players || [];
+          state.topic = d.topic || { dexNo: '', name: '', category: '', type: '', realEntry: '' };
+          state.entries = d.entries || [];
+          state.votes = d.votes || {};
+          state.usedTopicNames = d.usedTopicNames || [];
+
+          if (prevPhase !== state.phase) {
+            if (state.phase === 'REVEAL' || state.phase === 'FINAL_RESULT') {
+              sfx.reveal();
+            } else if (state.phase === 'VOTING' || state.phase === 'WRITING') {
+              sfx.confirm();
+            }
+          }
+          render();
+        }, (err) => {
+          console.error('Firestore snapshot error:', err);
+        });
+      } catch (e) {
+        console.error(e);
+        state.online.roomId = '';
+        if (e.message === 'ROOM_FULL') {
+          showModal('満員です', 'このルームはすでに上限（10人）に達しています。');
+        } else {
+          showModal('通信エラー', 'ルームへの接続に失敗しました。もう一度お試しください。');
+        }
+      }
+    };
+
+    window.updateOnlineSettings = async (patch) => {
+      sfx.beep();
+      const { db, appId, roomId } = state.online;
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+      await updateDoc(roomRef, { ...patch, updatedAt: Date.now() });
+    };
+
+    window.startOnlineGame = async () => {
+      sfx.fanfare();
+      const { db, appId, roomId } = state.online;
+      const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+
+      await runTransaction(db, async (transaction) => {
+        const snap = await transaction.get(roomRef);
+        if (!snap.exists()) return;
+        const d = snap.data();
+        const resetPlayers = (d.players || []).map(p => ({ ...p, score: 0, lastGain: 0, streak: 0 }));
+        const picked = pickNextAutoTopic([]);
+        const initialEntries = [
+          {
+            id: 'real_entry',
+            authorId: 'SYSTEM',
+            authorName: '【本物】公式図鑑説明文',
+            authorAvatar: 'master',
+            text: picked.topic.realEntry,
+            isReal: true
+          }
+        ];
+        transaction.update(roomRef, {
+          phase: 'WRITING',
+          round: 1,
+          players: resetPlayers,
+          topic: picked.topic,
+          usedTopicNames: picked.usedTopicNames,
+          entries: initialEntries,
+          votes: {},
+          updatedAt: Date.now()
+        });
+      });
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 3.5: ローカル持ち回り・プライバシー保護ワンクッション画面
+    // -------------------------------------------------------------------------
+    function renderPassScreen(container, nextAction) {
+      const targetPlayerId = state.turnQueue[state.currentTurnIdx];
+      const player = state.players.find(p => p.id === targetPlayerId);
+      const isWriting = nextAction === 'WRITING';
+
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col items-center justify-center h-full text-center space-y-5 py-6">
+          <div class="bg-gray-900 text-yellow-300 font-dot text-xs px-4 py-1.5 rounded-full tracking-widest">
+            PRIVACY GUARD // のぞき見防止
+          </div>
+
+          <div class="bg-white border-4 border-gray-800 rounded-2xl p-6 max-w-md w-full shadow-md space-y-3">
+            <p class="text-xs font-bold text-gray-500">
+              ${isWriting ? 'ウソの図鑑説明文を入力します' : '本物の図鑑説明文に投票します'}
+            </p>
+            <div class="flex items-center justify-center space-x-2 py-1">
+              ${renderAvatarBadge(player?.avatar, 'w-8 h-8')}
+              <span class="font-dot text-2xl sm:text-3xl font-bold text-red-600">
+                ${escapeHtml(player?.name || '')} さん
+              </span>
+            </div>
+            <div class="text-sm text-gray-700">の番です。端末を渡してください！</div>
+          </div>
+
+          <button onclick="proceedFromPass('${nextAction}')"
+            class="btn-dex bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-4 rounded-2xl text-base border-2 border-emerald-900">
+            私は「${escapeHtml(player?.name || '')}」です（画面を開く） ▶
+          </button>
+        </div>
+      `;
+    }
+
+    window.proceedFromPass = (nextAction) => {
+      sfx.confirm();
+      state.phase = nextAction;
+      render();
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 4: ウソ説明文の入力フェーズ（GM不要・全員が同時に回答）
+    // -------------------------------------------------------------------------
+    function renderWriting(container) {
+      const isLocal = state.mode === 'local';
+      const currentPlayerId = isLocal ? state.turnQueue[state.currentTurnIdx] : state.online.myId;
+      const currentPlayer = state.players.find(p => p.id === currentPlayerId);
+
+      // すでに提出済みか判定（オンラインモード用）
+      const mySubmittedEntry = state.entries.find(e => e.authorId === currentPlayerId && !e.isReal);
+      const totalNeeded = state.players.length;
+      const submittedIds = new Set(state.entries.filter(e => !e.isReal).map(e => e.authorId));
+      const currentSubmittedCount = submittedIds.size;
+
+      // オンラインモードで自分が提出済みの場合はリアルタイム進捗待機画面を表示
+      if (!isLocal && mySubmittedEntry) {
+        container.innerHTML = `
+          <div class="animate-fade-in flex flex-col justify-between h-full space-y-3">
+            <div class="bg-white border-2 border-gray-800 rounded-2xl p-4 text-center space-y-1.5">
+              <div class="inline-block bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full">
+                提出完了！（${currentSubmittedCount} / ${totalNeeded}人 完了）
+              </div>
+              <h3 class="font-dot text-xl font-bold text-gray-900">
+                ${escapeHtml(state.topic.dexNo)} ${escapeHtml(state.topic.name)}
+              </h3>
+              <p class="text-xs text-gray-600">
+                全員がウソ説明文を書き終わると、<strong>自動的に投票フェーズへ移行</strong>します。
+              </p>
+            </div>
+
+            <!-- 自分が提出した文章の確認 -->
+            <div class="bg-blue-50 border border-blue-300 rounded-xl p-3">
+              <div class="text-[11px] font-bold text-blue-800 mb-1">あなたが提出したウソ説明文：</div>
+              <p class="text-xs sm:text-sm text-gray-900 font-medium">${escapeHtml(mySubmittedEntry.text)}</p>
+            </div>
+
+            <!-- 全員の提出ステータス -->
+            <div class="bg-white border border-gray-300 rounded-xl p-3">
+              <div class="text-xs font-bold text-gray-700 mb-2">みんなの提出状況：</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-28 overflow-y-auto">
+                ${state.players.map(p => {
+                  const done = submittedIds.has(p.id);
+                  return `
+                    <div class="flex items-center justify-between px-2 py-1 rounded-lg border text-xs ${done ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-gray-50 border-gray-200 text-gray-500'}">
+                      <span class="truncate font-bold">${escapeHtml(p.name)}</span>
+                      <span class="font-bold ml-1 flex-shrink-0">${done ? '✅済' : '✍️中'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 途中離脱・タイムアウト用の控えめな補助ボタン -->
+            <div class="flex justify-end pt-1">
+              <button onclick="confirmForceVoting()"
+                class="text-[11px] text-gray-500 hover:text-red-600 underline font-bold px-2 py-1">
+                ※未提出者を待たずに現在の状態で投票へ進める
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 回答入力フォーム（全員共通）
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+          <!-- 自動選出お題提示カード -->
+          <div class="bg-white border-2 border-gray-800 rounded-xl p-3 relative">
+            <div class="flex items-center justify-between border-b border-gray-200 pb-1.5 mb-2">
+              <div class="flex items-center space-x-1.5">
+                ${renderAvatarBadge(currentPlayer?.avatar, 'w-5 h-5')}
+                <span class="text-xs font-bold text-gray-700">回答者：<strong class="text-red-600">${escapeHtml(currentPlayer?.name || '')}</strong></span>
+              </div>
+              <span class="font-dot text-xs bg-gray-900 text-yellow-300 px-2 py-0.5 rounded">
+                ${escapeHtml(state.topic.dexNo || 'AUTO')}
+              </span>
+            </div>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="font-dot text-2xl sm:text-3xl font-bold text-gray-900">${escapeHtml(state.topic.name)}</h3>
+              <div class="flex space-x-1.5 text-xs">
+                ${state.topic.category ? `<span class="bg-gray-200 text-gray-800 px-2 py-0.5 rounded font-bold">${escapeHtml(state.topic.category)}</span>` : ''}
+                ${state.topic.type ? `<span class="bg-blue-100 text-blue-800 px-2 py-0.5 rounded font-bold">${escapeHtml(state.topic.type)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <!-- 入力エリア -->
+          <div class="bg-white border border-gray-300 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold text-gray-800">✍️ それっぽい「ウソの図鑑説明文」を書こう！</label>
+              <span id="char-counter" class="text-[11px] font-bold text-gray-500">0文字（目安 35〜75文字）</span>
+            </div>
+            <textarea id="fake-entry-input" rows="3" maxlength="140"
+              oninput="document.getElementById('char-counter').textContent = this.value.length + '文字（目安 35〜75文字）'"
+              placeholder="例：よなかに ひとりで あるいていると いつのまにか うしろに たっている。 たいおんを すいとるらしい。"
+              class="w-full border-2 border-blue-200 focus:border-blue-500 rounded-xl p-2.5 text-sm text-gray-900 leading-relaxed outline-none"></textarea>
+
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-2 text-[11px] text-blue-900 leading-relaxed">
+              💡 <strong>騙すコツ：</strong>漢字を少なくして<strong>ひらがな＆半角スペース区切り</strong>にすると公式図鑑っぽさ倍増！
+            </div>
+          </div>
+
+          <button onclick="submitFakeEntry()"
+            class="btn-dex w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3.5 rounded-2xl text-sm sm:text-base border-2 border-blue-900">
+            このウソ説明文を提出する！ ▶
+          </button>
+        </div>
+      `;
+    }
+
+    window.submitFakeEntry = async () => {
+      const text = document.getElementById('fake-entry-input').value.trim();
+      if (!text) {
+        showModal('入力エラー', 'ウソの図鑑説明文を入力してください。');
+        return;
+      }
+
+      sfx.confirm();
+      const isLocal = state.mode === 'local';
+      const authorId = isLocal ? state.turnQueue[state.currentTurnIdx] : state.online.myId;
+      const author = state.players.find(p => p.id === authorId);
+
+      const newEntry = {
+        id: 'entry_' + authorId,
+        authorId: authorId,
+        authorName: author?.name || '不明',
+        authorAvatar: author?.avatar || 'poke',
+        text: text,
+        isReal: false
+      };
+
+      if (isLocal) {
+        state.entries.push(newEntry);
+        state.currentTurnIdx++;
+        if (state.currentTurnIdx < state.turnQueue.length) {
+          state.phase = 'WRITING_PASS';
+        } else {
+          state.entries = shuffleArray(state.entries);
+          state.currentTurnIdx = 0;
+          state.phase = 'VOTING_PASS';
+        }
+        render();
+      } else {
+        const { db, appId, roomId } = state.online;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (d.phase !== 'WRITING') return;
+
+          const updatedEntries = [...(d.entries || []).filter(e => e.authorId !== authorId), newEntry];
+          const players = d.players || [];
+          const submittedAuthorIds = new Set(updatedEntries.filter(e => !e.isReal).map(e => e.authorId));
+          const allSubmitted = players.length > 0 && players.every(p => submittedAuthorIds.has(p.id));
+
+          if (allSubmitted) {
+            transaction.update(roomRef, {
+              entries: shuffleArray(updatedEntries),
+              phase: 'VOTING',
+              updatedAt: Date.now()
+            });
+          } else {
+            transaction.update(roomRef, {
+              entries: updatedEntries,
+              updatedAt: Date.now()
+            });
+          }
+        });
+      }
+    };
+
+    window.confirmForceVoting = () => {
+      sfx.beep();
+      showModal('投票フェーズへ強制移行', 'まだ提出していないプレイヤーを待たずに、現在の提出分で投票フェーズへ進みますか？', {
+        isConfirm: true,
+        okText: '投票へ進む',
+        onOk: async () => {
+          const { db, appId, roomId } = state.online;
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+          await runTransaction(db, async (transaction) => {
+            const snap = await transaction.get(roomRef);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.phase !== 'WRITING') return;
+            transaction.update(roomRef, {
+              entries: shuffleArray(d.entries || []),
+              phase: 'VOTING',
+              updatedAt: Date.now()
+            });
+          });
+        }
+      });
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 5: 投票フェーズ（GM不要・全員が投票者＆自分のウソはロック）
+    // -------------------------------------------------------------------------
+    function renderVoting(container) {
+      const isLocal = state.mode === 'local';
+      const currentVoterId = isLocal ? state.turnQueue[state.currentTurnIdx] : state.online.myId;
+      const currentVoter = state.players.find(p => p.id === currentVoterId);
+      const myVotedEntryId = state.votes[currentVoterId];
+
+      const totalVotersNeeded = state.players.length;
+      const currentVoteCount = Object.keys(state.votes).length;
+
+      // オンラインモードで投票済みの場合はリアルタイム待機画面を表示
+      if (!isLocal && myVotedEntryId) {
+        container.innerHTML = `
+          <div class="animate-fade-in flex flex-col justify-between h-full space-y-3">
+            <div class="bg-white border-2 border-gray-800 rounded-2xl p-4 text-center space-y-1.5">
+              <div class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
+                投票完了！（${currentVoteCount} / ${totalVotersNeeded}人 完了）
+              </div>
+              <h3 class="font-dot text-xl font-bold text-gray-900">
+                お題：${escapeHtml(state.topic.name)}
+              </h3>
+              <p class="text-xs text-gray-600">
+                全員の投票が揃うと、<strong>自動的に結果発表＆採点画面へ移行</strong>します！
+              </p>
+            </div>
+
+            <!-- 全員の投票ステータス -->
+            <div class="bg-white border border-gray-300 rounded-xl p-3">
+              <div class="text-xs font-bold text-gray-700 mb-2">みんなの投票状況：</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-28 overflow-y-auto">
+                ${state.players.map(p => {
+                  const voted = Boolean(state.votes[p.id]);
+                  return `
+                    <div class="flex items-center justify-between px-2 py-1 rounded-lg border text-xs ${voted ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-gray-50 border-gray-200 text-gray-500'}">
+                      <span class="truncate font-bold">${escapeHtml(p.name)}</span>
+                      <span class="font-bold ml-1 flex-shrink-0">${voted ? '🗳️済' : '🤔中'}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 途中離脱・タイムアウト用の控えめな補助ボタン -->
+            <div class="flex justify-end pt-1">
+              <button onclick="confirmForceReveal()"
+                class="text-[11px] text-gray-500 hover:text-red-600 underline font-bold px-2 py-1">
+                ※未投票者を待たずに現在の状態で結果発表へ進める
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // 投票選択画面（自分のウソ説明文はロックして選択不可）
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+          <div class="bg-white border-2 border-gray-800 rounded-xl p-2.5 flex items-center justify-between">
+            <div>
+              <div class="flex items-center space-x-1.5 text-[11px] font-bold text-gray-600">
+                ${renderAvatarBadge(currentVoter?.avatar, 'w-4 h-4')}
+                <span>投票者：<strong class="text-emerald-700">${escapeHtml(currentVoter?.name || '')}</strong></span>
+              </div>
+              <div class="font-dot text-base sm:text-lg font-bold text-gray-900 mt-0.5">
+                「${escapeHtml(state.topic.name)}」の本物はどれ？
+              </div>
+            </div>
+            <span class="text-[11px] bg-red-100 text-red-700 font-bold px-2.5 py-1 rounded-full flex-shrink-0">1つ選択</span>
+          </div>
+
+          <!-- 説明文リスト -->
+          <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+            ${state.entries.map((entry, idx) => {
+              const isMine = entry.authorId === currentVoterId && !entry.isReal;
+              return `
+                <button onclick="castVote('${entry.id}')" ${isMine ? 'disabled' : ''}
+                  class="btn-dex w-full text-left bg-white hover:bg-emerald-50 border-2 ${isMine ? 'border-gray-200 bg-gray-100 opacity-60' : 'border-gray-300 hover:border-emerald-600'} rounded-xl p-3 transition relative">
+                  <div class="flex items-center justify-between mb-1">
+                    <span class="font-dot text-xs font-bold ${isMine ? 'text-gray-400' : 'text-red-600'}">
+                      エントリー No.${idx + 1}
+                    </span>
+                    ${isMine ? '<span class="text-[10px] bg-gray-200 text-gray-600 font-bold px-2 py-0.5 rounded">🔒 あなたのウソ（投票不可）</span>' : ''}
+                  </div>
+                  <p class="text-xs sm:text-sm text-gray-900 leading-relaxed font-medium">
+                    ${escapeHtml(entry.text)}
+                  </p>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    window.castVote = async (entryId) => {
+      sfx.confirm();
+      const isLocal = state.mode === 'local';
+      const voterId = isLocal ? state.turnQueue[state.currentTurnIdx] : state.online.myId;
+
+      if (isLocal) {
+        state.votes[voterId] = entryId;
+        state.currentTurnIdx++;
+        if (state.currentTurnIdx < state.turnQueue.length) {
+          state.phase = 'VOTING_PASS';
+          render();
+        } else {
+          calculateScoresAndRevealLocal();
+        }
+      } else {
+        const { db, appId, roomId } = state.online;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (d.phase !== 'VOTING') return;
+
+          const updatedVotes = { ...(d.votes || {}), [voterId]: entryId };
+          const players = d.players || [];
+          const allVoted = players.length > 0 && players.every(p => Boolean(updatedVotes[p.id]));
+
+          if (allVoted) {
+            const updatedPlayers = computeRoundScores(players, d.entries || [], updatedVotes, d.deceivePoints || 1);
+            transaction.update(roomRef, {
+              votes: updatedVotes,
+              players: updatedPlayers,
+              phase: 'REVEAL',
+              updatedAt: Date.now()
+            });
+          } else {
+            transaction.update(roomRef, {
+              votes: updatedVotes,
+              updatedAt: Date.now()
+            });
+          }
+        });
+      }
+    };
+
+    window.confirmForceReveal = () => {
+      sfx.beep();
+      showModal('結果発表へ強制移行', 'まだ投票していないプレイヤーを待たずに、現在の投票分で採点・結果発表へ進みますか？', {
+        isConfirm: true,
+        okText: '結果発表へ進む',
+        onOk: async () => {
+          const { db, appId, roomId } = state.online;
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+          await runTransaction(db, async (transaction) => {
+            const snap = await transaction.get(roomRef);
+            if (!snap.exists()) return;
+            const d = snap.data();
+            if (d.phase !== 'VOTING') return;
+            const updatedPlayers = computeRoundScores(d.players || [], d.entries || [], d.votes || {}, d.deceivePoints || 1);
+            transaction.update(roomRef, {
+              players: updatedPlayers,
+              phase: 'REVEAL',
+              updatedAt: Date.now()
+            });
+          });
+        }
+      });
+    };
+
+    // スコア計算純粋関数（GM不要・全員参加型たほいやルール）
+    function computeRoundScores(players, entries, votes, deceivePoints) {
+      const cloned = players.map(p => ({ ...p, lastGain: 0, streak: p.streak || 0 }));
+      const guessedRealSet = new Set();
+
+      Object.entries(votes).forEach(([voterId, votedEntryId]) => {
+        const votedEntry = entries.find(e => e.id === votedEntryId);
+        if (!votedEntry) return;
+
+        if (votedEntry.isReal) {
+          // 本物の図鑑説明文を見破った！ +2点
+          guessedRealSet.add(voterId);
+          const voter = cloned.find(p => p.id === voterId);
+          if (voter) {
+            voter.score += 2;
+            voter.lastGain += 2;
+          }
+        } else {
+          // 自分のウソ説明文に他の誰かが騙されて投票してくれた！ 1票につき +deceivePoints 点
+          const liar = cloned.find(p => p.id === votedEntry.authorId);
+          if (liar) {
+            liar.score += deceivePoints;
+            liar.lastGain += deceivePoints;
+          }
+        }
+      });
+
+      // 連続正解ストリーク更新
+      cloned.forEach(p => {
+        if (guessedRealSet.has(p.id)) {
+          p.streak = (p.streak || 0) + 1;
+        } else {
+          p.streak = 0;
+        }
+      });
+
+      return cloned;
+    }
+
+    function calculateScoresAndRevealLocal() {
+      sfx.reveal();
+      state.players = computeRoundScores(
+        state.players,
+        state.entries,
+        state.votes,
+        state.deceivePoints
+      );
+      state.phase = 'REVEAL';
+      render();
+    }
+
+    // -------------------------------------------------------------------------
+    // SCREEN 6: 結果発表＆スコアランキング画面（誰でも次のラウンド進行可）
+    // -------------------------------------------------------------------------
+    function renderReveal(container) {
+      const sortedPlayers = [...state.players].sort((a, b) => b.score - a.score);
+      const isFinalRound = state.maxRounds > 0 && state.round >= state.maxRounds;
+
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-dot text-base sm:text-xl font-bold text-gray-900">
+              🎉 ROUND ${state.round} 答え合わせ！
+            </h2>
+            <span class="text-xs font-bold bg-gray-800 text-white px-2.5 py-1 rounded-lg">
+              ${escapeHtml(state.topic.dexNo)} ${escapeHtml(state.topic.name)}
+            </span>
+          </div>
+
+          <!-- 説明文の正体一覧 -->
+          <div class="space-y-2 max-h-48 overflow-y-auto pr-1">
+            ${state.entries.map((entry, idx) => {
+              const voters = Object.entries(state.votes)
+                .filter(([_, vId]) => vId === entry.id)
+                .map(([voterId]) => state.players.find(p => p.id === voterId)?.name || '不明');
+
+              return `
+                <div class="rounded-xl p-2.5 border-2 ${entry.isReal ? 'bg-red-50 border-red-600 shadow-xs' : 'bg-white border-gray-300'}">
+                  <div class="flex flex-wrap items-center justify-between gap-1 mb-1">
+                    <div class="flex items-center space-x-1.5">
+                      ${entry.isReal ? '' : renderAvatarBadge(entry.authorAvatar, 'w-4 h-4')}
+                      <span class="font-dot text-xs font-bold ${entry.isReal ? 'bg-red-600 text-white px-2 py-0.5 rounded' : 'text-gray-700'}">
+                        ${entry.isReal ? '★ 【本物】公式図鑑説明文' : `No.${idx + 1} 作：${escapeHtml(entry.authorName)}`}
+                      </span>
+                    </div>
+                    <div class="text-[11px] font-bold ${voters.length > 0 ? (entry.isReal ? 'text-emerald-700' : 'text-blue-700') : 'text-gray-400'}">
+                      ${voters.length > 0 ? `投票(${voters.length}票): ${voters.map(escapeHtml).join(', ')}` : '0票'}
+                    </div>
+                  </div>
+                  <p class="text-xs sm:text-sm text-gray-900 font-medium leading-relaxed">
+                    ${escapeHtml(entry.text)}
+                  </p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 累計ランキング -->
+          <div class="bg-white border border-gray-300 rounded-xl p-2">
+            <div class="text-[11px] font-bold text-gray-700 mb-1">🏆 現在のトータルスコア（本物見破り+2pt / 騙し+1票につき${state.deceivePoints}pt）</div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-24 overflow-y-auto">
+              ${sortedPlayers.map((p, rank) => `
+                <div class="flex items-center justify-between bg-gray-50 border border-gray-200 rounded-lg px-2 py-1 text-xs">
+                  <div class="flex items-center space-x-1 min-w-0">
+                    <span class="font-bold text-gray-700">${rank === 0 ? '👑' : `${rank + 1}.`}</span>
+                    ${renderAvatarBadge(p.avatar, 'w-3.5 h-3.5')}
+                    <span class="truncate font-bold text-gray-800">${escapeHtml(p.name)}</span>
+                    ${(p.streak >= 2) ? `<span class="text-[9px] bg-amber-100 text-amber-800 px-1 rounded font-bold flex-shrink-0">🔥${p.streak}連</span>` : ''}
+                  </div>
+                  <span class="font-dot font-bold text-red-600 ml-1 flex-shrink-0">
+                    ${p.score}pt${p.lastGain > 0 ? `<span class="text-emerald-600 text-[10px]">(+${p.lastGain})</span>` : ''}
+                  </span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- 次のラウンドまたは最終結果ボタン（誰でも押せる） -->
+          <button onclick="proceedAfterReveal()"
+            class="btn-dex w-full ${isFinalRound ? 'bg-amber-500 hover:bg-amber-600 border-amber-800' : 'bg-red-600 hover:bg-red-700 border-red-900'} text-white font-bold py-3 rounded-2xl text-sm sm:text-base border-2">
+            ${isFinalRound ? '🏆 最終リザルト表彰台へ！ ▶' : '次のラウンドへ進む（自動お題選出） ▶'}
+          </button>
+        </div>
+      `;
+    }
+
+    window.proceedAfterReveal = async () => {
+      const isFinalRound = state.maxRounds > 0 && state.round >= state.maxRounds;
+
+      if (isFinalRound) {
+        sfx.fanfare();
+        if (state.mode === 'local') {
+          state.phase = 'FINAL_RESULT';
+          render();
+        } else {
+          const { db, appId, roomId } = state.online;
+          const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+          await updateDoc(roomRef, { phase: 'FINAL_RESULT', updatedAt: Date.now() });
+        }
+        return;
+      }
+
+      sfx.confirm();
+      if (state.mode === 'local') {
+        const picked = pickNextAutoTopic(state.usedTopicNames);
+        state.round += 1;
+        state.topic = picked.topic;
+        state.usedTopicNames = picked.usedTopicNames;
+        state.entries = [
+          {
+            id: 'real_entry',
+            authorId: 'SYSTEM',
+            authorName: '【本物】公式図鑑説明文',
+            authorAvatar: 'master',
+            text: state.topic.realEntry,
+            isReal: true
+          }
+        ];
+        state.votes = {};
+        state.turnQueue = state.players.map(p => p.id);
+        state.currentTurnIdx = 0;
+        state.phase = 'WRITING_PASS';
+        render();
+      } else {
+        const { db, appId, roomId } = state.online;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+
+        await runTransaction(db, async (transaction) => {
+          const snap = await transaction.get(roomRef);
+          if (!snap.exists()) return;
+          const d = snap.data();
+          if (d.phase !== 'REVEAL') return;
+
+          const picked = pickNextAutoTopic(d.usedTopicNames || []);
+          const cleanedPlayers = (d.players || []).map(p => ({ ...p, lastGain: 0 }));
+          const initialEntries = [
+            {
+              id: 'real_entry',
+              authorId: 'SYSTEM',
+              authorName: '【本物】公式図鑑説明文',
+              authorAvatar: 'master',
+              text: picked.topic.realEntry,
+              isReal: true
+            }
+          ];
+
+          transaction.update(roomRef, {
+            round: (d.round || 1) + 1,
+            players: cleanedPlayers,
+            topic: picked.topic,
+            usedTopicNames: picked.usedTopicNames,
+            entries: initialEntries,
+            votes: {},
+            phase: 'WRITING',
+            updatedAt: Date.now()
+          });
+        });
+      }
+    };
+
+    // -------------------------------------------------------------------------
+    // SCREEN 7: 最終リザルト表彰台画面
+    // -------------------------------------------------------------------------
+    function renderFinalResult(container) {
+      const sorted = [...state.players].sort((a, b) => b.score - a.score);
+      const top3 = [sorted[1], sorted[0], sorted[2]]; // 2位, 1位, 3位の順で表彰台表示
+
+      container.innerHTML = `
+        <div class="animate-fade-in flex flex-col h-full justify-between space-y-3">
+          <div class="text-center">
+            <div class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-3 py-0.5 rounded-full mb-1">
+              ALL ${state.round} ROUNDS COMPLETED!
+            </div>
+            <h2 class="font-dot text-2xl sm:text-3xl font-bold text-gray-900">
+              🏆 最終結果・図鑑マスター表彰台
+            </h2>
+          </div>
+
+          <!-- 表彰台（1〜3位） -->
+          <div class="flex items-end justify-center gap-2 sm:gap-4 pt-4 pb-1 px-2">
+            ${top3.map((p, idx) => {
+              if (!p) return '<div class="w-1/3"></div>';
+              const rank = idx === 1 ? 1 : (idx === 0 ? 2 : 3);
+              const heightClass = rank === 1 ? 'h-28 bg-amber-400 border-amber-600' : (rank === 2 ? 'h-20 bg-gray-300 border-gray-500' : 'h-16 bg-amber-700/70 border-amber-900 text-white');
+              const medal = rank === 1 ? '👑 1位' : (rank === 2 ? '🥈 2位' : '🥉 3位');
+
+              return `
+                <div class="w-1/3 max-w-[140px] flex flex-col items-center">
+                  <div class="flex flex-col items-center mb-1.5 ${rank === 1 ? 'animate-bounce-slow' : ''}">
+                    ${renderAvatarBadge(p.avatar, rank === 1 ? 'w-9 h-9' : 'w-7 h-7')}
+                    <span class="font-bold text-xs sm:text-sm text-gray-900 truncate max-w-[110px] mt-1">${escapeHtml(p.name)}</span>
+                  </div>
+                  <div class="w-full ${heightClass} border-2 rounded-t-xl flex flex-col items-center justify-center p-1 shadow-md">
+                    <span class="font-dot text-xs sm:text-sm font-bold">${medal}</span>
+                    <span class="font-dot text-base sm:text-xl font-bold">${p.score}pt</span>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- 4位以下のリスト -->
+          ${sorted.length > 3 ? `
+            <div class="bg-white border border-gray-300 rounded-xl p-2 max-h-20 overflow-y-auto">
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-xs">
+                ${sorted.slice(3).map((p, i) => `
+                  <div class="flex items-center justify-between bg-gray-50 px-2 py-1 rounded border border-gray-200">
+                    <span class="truncate font-bold text-gray-700">${i + 4}. ${escapeHtml(p.name)}</span>
+                    <span class="font-dot font-bold text-gray-900 ml-1">${p.score}pt</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- アクションボタン -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+            <button onclick="restartSameRoom()"
+              class="btn-dex bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-2xl text-sm border-2 border-red-900">
+              🔄 同じメンバーでもう一度遊ぶ
+            </button>
+            <button onclick="confirmReturnHome()"
+              class="btn-dex bg-gray-800 hover:bg-gray-700 text-white font-bold py-3 rounded-2xl text-sm border-2 border-gray-950">
+              🏠 タイトル画面へ戻る
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    window.restartSameRoom = async () => {
+      sfx.confirm();
+      if (state.mode === 'local') {
+        state.phase = 'LOCAL_SETUP';
+        render();
+      } else {
+        const { db, appId, roomId } = state.online;
+        const roomRef = doc(db, 'artifacts', appId, 'public', 'data', 'pokedex_tahoiya_rooms', roomId);
+        await updateDoc(roomRef, {
+          phase: 'ONLINE_LOBBY',
+          round: 1,
+          updatedAt: Date.now()
+        });
+      }
+    };
+
+    // =========================================================================
+    // 7. 初期描画
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      render();
+    });
+  </script>
+</body>
+</html>
