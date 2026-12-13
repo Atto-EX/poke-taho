@@ -618,9 +618,31 @@
           </div>
         </div>
 
+        <div class="card">
+          <div class="section-title">② お題の範囲を選ぶ</div>
+          <label for="generationSelect">図鑑説明文の世代</label>
+          <select id="generationSelect">
+            <option value="all" selected>全世代からランダム</option>
+            <option value="1">第1世代（赤・緑・青・ピカチュウ）</option>
+            <option value="2">第2世代（金・銀・クリスタル）</option>
+            <option value="3">第3世代（ルビー・サファイアなど）</option>
+            <option value="4">第4世代（ダイヤモンド・パールなど）</option>
+            <option value="5">第5世代（ブラック・ホワイトなど）</option>
+            <option value="6">第6世代（X・Yなど）</option>
+            <option value="7">第7世代（サン・ムーンなど）</option>
+            <option value="8">第8世代（ソード・シールドなど）</option>
+            <option value="9">第9世代（スカーレット・バイオレット）</option>
+          </select>
+          <p class="muted" style="margin-top:8px;">ポケモンは全種類が対象です。「全世代」では、そのポケモンに存在する日本語の図鑑説明文から世代もランダムに選びます。</p>
+          <div style="margin-top:12px;">
+            <div class="muted" style="margin-bottom:6px;">世代ごとの文章サンプル（ピカチュウ）</div>
+            <div id="generationSamples" class="result-entry">サンプルを読み込み中...</div>
+          </div>
+        </div>
+
         <div class="grid-2">
           <div class="card">
-            <div class="section-title">② 新しい部屋を作る</div>
+            <div class="section-title">③ 新しい部屋を作る</div>
             <p class="muted" style="margin-bottom: 10px;">
               6桁の合言葉を発行します。身内に合言葉を伝えて集まりましょう。
             </p>
@@ -639,7 +661,7 @@
           </div>
 
           <div class="card">
-            <div class="section-title">③ 合言葉で参加する</div>
+            <div class="section-title">④ 合言葉で参加する</div>
             <p class="muted" style="margin-bottom: 10px;">
               部屋を作った人から聞いた6桁の合言葉を入力してください。
             </p>
@@ -872,44 +894,110 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const POKEDEX_PRESETS = [
-      { no: "No.025", name: "ピカチュウ", cat: "ねずみポケモン", dex: "ほっぺたの りょう側に ちいさな でんきぶくろを もつ。ピンチの ときに ほうでんする。" },
-      { no: "No.054", name: "コダック", cat: "あひるポケモン", dex: "いつも ずつうに なやんでいる。ずつうが はげしく なると ふしぎな ちからを つかいだす。" },
-      { no: "No.079", name: "ヤドン", cat: "まぬけポケモン", dex: "いつも ぼんやり していて なにを かんがえているか わからない。しっぽで エサを つる。" },
-      { no: "No.094", name: "ゲンガー", cat: "シャドーポケモン", dex: "まんげつの 夜は かげが ひとりでに うごきだし じぶんの せいで 起きる できごとを よろこぶ。" },
-      { no: "No.132", name: "メタモン", cat: "へんしんポケモン", dex: "からだの さいぼうを くみかえて みたものの すがたに そっくり へんしん できる。" },
-      { no: "No.143", name: "カビゴン", cat: "いねむりポケモン", dex: "1日に 400キロの エサを たべないと きが すまない。たべおわると ねむりに つく。" },
-      { no: "No.249", name: "ルギア", cat: "せんすいポケモン", dex: "はばたき ひとつで 40日 嵐が つづくほどの いかずちを おこすため ふかい 海底で くらす。" },
-      { no: "No.292", name: "ヌケニン", cat: "ぬけがらポケモン", dex: "せなかの すきまから なかを のぞきこまれると たましいを すいとられて しまうという。" },
-      { no: "No.302", name: "ヤミラミ", cat: "くらやみポケモン", dex: "ほらあなで くらす じみポケモン。するどい ツメで 岩を ほり ほうせきの エサを さがす。" },
-      { no: "No.359", name: "アブソル", cat: "わざわいポケモン", dex: "じしんや つなみなど さいがいの 気配を さっちすると 人の 前に あらわれ 知らせる。" },
-      { no: "No.442", name: "ミカルゲ", cat: "ふういんポケモン", dex: "108こもの たましいが あつまり かなめいしに とりつかれた。わるい ことを したらしい。" },
-      { no: "No.479", name: "ロトム", cat: "プラズマポケモン", dex: "プラズマで できた からだを もつ。いろいろな でんきせひんに もぐりこんでは いたずらを する。" },
-      { no: "No.700", name: "ニンフィア", cat: "むすびつきポケモン", dex: "リボン状の しょっかくから だす 波動で あいての きもちを やわらげ たたかう 意欲を なくす。" },
-      { no: "No.778", name: "ミミッキュ", cat: "ばけのかわポケモン", dex: "むかしの 人気の あった ピカチュウに 似せた ぼろきれを かぶっている。さみしがりや なのだ。" },
-      { no: "No.887", name: "ドラパルト", cat: "ステルスポケモン", dex: "からだの くぼみに ドラメシヤを いれて くらす。あいてを みつけると 超音速で とびだす。" },
-      { no: "No.007", name: "ゼニガメ", cat: "かめのこポケモン", dex: "ながい 首を 甲羅の 中に 引っ込めるとき 勢いよく 水鉄砲を 発射して 攻撃する。" },
-      { no: "No.039", name: "プリン", cat: "ふうせんポケモン", dex: "つぶらな ひとみで あいてを 誘い込み 心地よい 歌を うたって みんなを ねむらせる。" },
-      { no: "No.068", name: "カイリキー", cat: "かいりきポケモン", dex: "4本の うでは どんなに 重い ものでも 自由自在に あやつり 2秒間に 500発 パンチする。" },
-      { no: "No.115", name: "ガルーラ", cat: "おやこポケモン", dex: "おなかの 袋で 子どもを そだてる。子どもが 危険に さらされると どんな 相手にも 立ち向かう。" },
-      { no: "No.129", name: "コイキング", cat: "さかなポケモン", dex: "ちからが なく 情けない。流れが 速いと そのまま 流されて しまう 哀れな ポケモン。" },
-      { no: "No.133", name: "イーブイ", cat: "しんかポケモン", dex: "まわりの 環境に 合わせて からだの つくりを 変える 珍しい 遺伝子の 持ち主。" },
-      { no: "No.149", name: "カイリュー", cat: "かいりゅうポケモン", dex: "広大な 海の どこかに 住む。ずば抜けた 知能を もち 人の 言葉も 理解できるという。" },
-      { no: "No.196", name: "エーフィ", cat: "たいようポケモン", dex: "体毛の 先端が わずかに 空気の 流れを 感じとることで 相手の 次の 動きが わかる。" },
-      { no: "No.197", name: "ブラッキー", cat: "げっこうポケモン", dex: "月の 光を 浴びると からだの 輪模様が 淡く 光り 近くに いる 者を 驚かせる。" },
-      { no: "No.212", name: "ハッサム", cat: "はさみポケモン", dex: "はがねの ような 硬い はさみを 持つ。相手を 威嚇するときは 3番目の 目玉模様を 見せる。" },
-      { no: "No.248", name: "バンギラス", cat: "よろいポケモン", dex: "片手を 動かしただけで 山が 崩れ 河の 流れが 変わるほどの 途方もない パワーを 秘める。" },
-      { no: "No.282", name: "サーナイト", cat: "ほうようポケモン", dex: "トレーナーを 守る ためなら 自分の 命も 省みず 小さな ブラックホールを つくりだす。" },
-      { no: "No.448", name: "ルカリオ", cat: "はどうポケモン", dex: "波導を 操る 能力を 持つ。相手の 波導を 感じ取る ことで 姿が 見えない 場所でも 察知できる。" },
-      { no: "No.471", name: "グレイシア", cat: "しんせつポケモン", dex: "体毛を 凍らせて 針のように 鋭くし 相手を 寄せ付けない 守りを 固める ことができる。" },
-      { no: "No.658", name: "ゲッコウガ", cat: "しのびポケモン", dex: "水を 圧縮して 刃物を つくりだす。屋根の 上から 飛び降りて 音もなく 獲物を とらえる。" },
-      { no: "No.722", name: "モクロー", cat: "くさばねポケモン", dex: "昼間は 太陽光を 浴びて エネルギーを 蓄える。首を 180度 以上 まわす ことができる。" },
-      { no: "No.744", name: "イワンコ", cat: "こいぬポケモン", dex: "仲間と 過ごす 時間が 長いほど 信頼を 寄せ 成長すると 夕暮れに 吠える 習性が でる。" },
-      { no: "No.845", name: "ウッウ", cat: "うのみポケモン", dex: "エサを 丸ごと 飲み込む 癖が ある。ときどき 大きすぎる 獲物を 飲み込んで 動けなくなる。" },
-      { no: "No.906", name: "ニャオハ", cat: "くさねこポケモン", dex: "気まぐれで 甘えん坊。前足の 肉球を こすり合わせて 甘い 香りを ただよわせる。" },
-      { no: "No.909", name: "ホゲータ", cat: "ほのおワニポケモン", dex: "仰向けに 寝転がり 岩から 伝わる 熱を 吸収する。四角い 口から 炎を ふきだす。" },
-      { no: "No.912", name: "クワッス", cat: "こがもポケモン", dex: "清潔好きで 頭の 羽が 乱れるのを 嫌う。水かき付きの 足で 強く 蹴り上げる 技が 得意。" }
-    ];
+    // PokeAPI の全国図鑑データを利用し、全種類・全世代の日本語説明文を取得する。
+    const POKEAPI = "https://pokeapi.co/api/v2";
+    const speciesListPromise = fetch(`${POKEAPI}/pokemon-species?limit=2000`)
+      .then(r => { if (!r.ok) throw new Error("図鑑一覧を取得できませんでした"); return r.json(); })
+      .then(d => d.results);
+    const speciesCache = new Map();
+
+    const GENERATION_VERSIONS = {
+      1: ["red","blue","yellow"],
+      2: ["gold","silver","crystal"],
+      3: ["ruby","sapphire","emerald","firered","leafgreen"],
+      4: ["diamond","pearl","platinum","heartgold","soulsilver"],
+      5: ["black","white","black-2","white-2"],
+      6: ["x","y","omega-ruby","alpha-sapphire"],
+      7: ["sun","moon","ultra-sun","ultra-moon","lets-go-pikachu","lets-go-eevee"],
+      8: ["sword","shield","brilliant-diamond","shining-pearl","legends-arceus"],
+      9: ["scarlet","violet"]
+    };
+
+    async function getSpecies(url) {
+      if (!speciesCache.has(url)) {
+        speciesCache.set(url, fetch(url).then(r => {
+          if (!r.ok) throw new Error("ポケモン情報を取得できませんでした");
+          return r.json();
+        }));
+      }
+      return speciesCache.get(url);
+    }
+
+    function generationOfVersion(version) {
+      for (const [gen, versions] of Object.entries(GENERATION_VERSIONS)) {
+        if (versions.includes(version)) return Number(gen);
+      }
+      return null;
+    }
+
+    function japaneseName(species) {
+      return species.names?.find(n => n.language.name === "ja-Hrkt")?.name || species.names?.find(n => n.language.name === "ja")?.name || species.name;
+    }
+
+    function japaneseGenus(species) {
+      return species.genera?.find(n => n.language.name === "ja-Hrkt")?.genus || species.genera?.find(n => n.language.name === "ja")?.genus || "ポケモン";
+    }
+
+    function japaneseDescriptions(species) {
+      const byGeneration = {};
+      for (const entry of (species.flavor_text_entries || [])) {
+        if (!["ja", "ja-Hrkt"].includes(entry.language.name)) continue;
+        const gen = generationOfVersion(entry.version.name);
+        if (!gen) continue;
+        const text = entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim();
+        if (text) byGeneration[gen] = text;
+      }
+      return byGeneration;
+    }
+
+    async function pickNextPrompt(usedIds = [], generationChoice = "all") {
+      const allSpecies = await speciesListPromise;
+      const used = new Set(usedIds.map(String));
+      const candidates = [...allSpecies];
+      for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+      }
+      for (const item of candidates) {
+        const id = item.url.match(/\/pokemon-species\/(\d+)\//)?.[1];
+        if (!id || used.has(id)) continue;
+        const species = await getSpecies(item.url);
+        const descriptions = japaneseDescriptions(species);
+        const available = Object.keys(descriptions).map(Number);
+        const eligible = generationChoice === "all"
+          ? available
+          : available.filter(g => g === Number(generationChoice));
+        if (!eligible.length) continue;
+        const gen = eligible[Math.floor(Math.random() * eligible.length)];
+        return {
+          id: String(species.id),
+          no: `No.${String(species.id).padStart(4, "0")}`,
+          name: japaneseName(species),
+          cat: japaneseGenus(species),
+          generation: gen,
+          dex: descriptions[gen]
+        };
+      }
+      if (used.size) return pickNextPrompt([], generationChoice);
+      throw new Error("選択した世代の日本語図鑑説明文が見つかりませんでした。世代を「全世代」に変更してください。");
+    }
+
+    async function loadGenerationSamples() {
+      const target = $("generationSamples");
+      try {
+        const pikachu = await getSpecies(`${POKEAPI}/pokemon-species/25/`);
+        const samples = japaneseDescriptions(pikachu);
+        target.innerHTML = Object.keys(GENERATION_VERSIONS).map(gen => {
+          const text = samples[gen];
+          return `<div style="padding:7px 0;border-bottom:1px solid #334155;">
+            <strong style="color:var(--accent-yellow);">第${gen}世代</strong>
+            <div>${text ? escapeHtml(text) : '<span class="muted">このポケモンの日本語サンプルなし</span>'}</div>
+          </div>`;
+        }).join("");
+      } catch (_) {
+        target.textContent = "サンプルを読み込めませんでした。通信環境をご確認ください。";
+      }
+    }
 
     const AVATARS = ["🔴", "🔵", "🟡", "🟢", "🟣", "⚡"];
 
@@ -1026,6 +1114,7 @@
 
       const code = generateRoomCode();
       const maxRounds = parseInt($("maxRoundsSelect").value, 10) || 5;
+      const generation = $("generationSelect").value;
       const nick = getNickname();
 
       const initialRoom = {
@@ -1033,6 +1122,7 @@
         phase: "waiting",
         round: 0,
         maxRounds,
+        generation,
         usedPromptIds: [],
         currentPrompt: null,
         lies: {},
@@ -1153,8 +1243,14 @@
       if (!currentRoomCode || !latestRoomData) return;
       const ref = db.ref("rooms/" + currentRoomCode);
       const used = Array.isArray(latestRoomData.usedPromptIds) ? latestRoomData.usedPromptIds : [];
-      const prompt = pickNextPrompt(used);
-      const nextUsed = [...used, prompt.id].slice(-30);
+      let prompt;
+      try {
+        prompt = await pickNextPrompt(used, latestRoomData.generation || "all");
+      } catch (err) {
+        showError("お題の取得に失敗しました: " + err.message);
+        return;
+      }
+      const nextUsed = [...used, prompt.id].slice(-1000);
 
       const updates = {
         phase: "writing",
@@ -1315,7 +1411,7 @@
         $("writingProgressText").textContent = `提出: ${submittedCount} / ${playerList.length}`;
         $("writePokeNum").textContent = prompt.no;
         $("writePokeName").textContent = prompt.name;
-        $("writePokeCat").textContent = prompt.cat;
+        $("writePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
 
         $("writeFormArea").classList.toggle("hidden", mySubmitted);
         $("writeSubmittedArea").classList.toggle("hidden", !mySubmitted);
@@ -1341,7 +1437,7 @@
         $("votingProgressText").textContent = `投票: ${votedCount} / ${playerList.length}`;
         $("votePokeNum").textContent = prompt.no;
         $("votePokeName").textContent = prompt.name;
-        $("votePokeCat").textContent = prompt.cat;
+        $("votePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
 
         const choices = [{ id: "real", text: prompt.dex, isOwn: false }];
         Object.entries(lies).forEach(([lid, lieObj]) => {
@@ -1386,7 +1482,7 @@
         $("roundBadgeResult").textContent = `ROUND ${room.round} 結果発表`;
         $("resPokeNum").textContent = prompt.no;
         $("resPokeName").textContent = prompt.name;
-        $("resPokeCat").textContent = prompt.cat;
+        $("resPokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
 
         const votersForReal = Object.entries(votes)
           .filter(([, v]) => v && v.choiceId === "real")
@@ -1540,6 +1636,7 @@
     $("backLobbyBtn").addEventListener("click", () => leaveRoom(true));
 
     initAvatars();
+    loadGenerationSamples();
   </script>
 </body>
 </html>
