@@ -505,11 +505,14 @@
       min-height: 52px;
     }
 
+    /* 自分のウソ：選べないが、話し合いで読み返せるよう、文字は通常どおりはっきり表示する */
     .choice-btn.locked {
-      border-color: #334155;
-      background: #111827;
-      color: #64748b;
-      cursor: not-allowed;
+      opacity: 1;
+      border-color: var(--accent-purple);
+      border-style: dashed;
+      background: rgba(168, 85, 247, 0.12);
+      color: var(--text-main);
+      cursor: default;
     }
 
     .choice-btn.voted {
@@ -529,6 +532,58 @@
     .result-entry.real {
       border-color: var(--accent-green);
       background: rgba(20, 83, 45, 0.35);
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .preset-btn.active {
+      outline: 2px solid var(--accent-yellow);
+      outline-offset: 1px;
+    }
+
+    .gen-check-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .gen-check-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .gen-check {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      padding: 12px;
+      min-height: 48px;
+      background: #0f172a;
+      border: 1.5px solid #475569;
+      border-radius: 10px;
+      color: var(--text-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .gen-check:has(input:checked) {
+      border-color: var(--dex-blue);
+      background: #172554;
+    }
+
+    .gen-check input {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      accent-color: var(--accent-yellow);
     }
 
     .vote-row {
@@ -704,21 +759,26 @@
 
         <div class="card">
           <div class="section-title">② お題の範囲を選ぶ</div>
-          <label for="generationSelect">図鑑説明文の世代</label>
-          <select id="generationSelect">
-            <option value="all" selected>全世代からランダム</option>
-            <option value="kanji">第6世代以降（漢字表記のみ）からランダム</option>
-            <option value="1">第1世代（赤・緑・青・ピカチュウ）</option>
-            <option value="2">第2世代（金・銀・クリスタル）</option>
-            <option value="3">第3世代（ルビー・サファイアなど）</option>
-            <option value="4">第4世代（ダイヤモンド・パールなど）</option>
-            <option value="5">第5世代（ブラック・ホワイトなど）</option>
-            <option value="6">第6世代（X・Yなど）</option>
-            <option value="7">第7世代（サン・ムーンなど）</option>
-            <option value="8">第8世代（ソード・シールドなど）</option>
-            <option value="9">第9世代（スカーレット・バイオレット）</option>
-          </select>
-          <p class="muted" style="margin-top:8px;">ポケモンは全種類が対象です。「全世代」では、そのポケモンに存在する日本語の図鑑説明文から世代もランダムに選びます。</p>
+          <label>図鑑説明文の世代（複数選択できます）</label>
+          <div class="preset-row" id="generationPresets">
+            <button type="button" class="btn-secondary btn-sm preset-btn" data-preset="all">全世代</button>
+            <button type="button" class="btn-secondary btn-sm preset-btn" data-preset="kanji">漢字表記のみ（第6世代以降）</button>
+            <button type="button" class="btn-secondary btn-sm preset-btn" data-preset="kana">ひらがな表記のみ（第1〜5世代）</button>
+            <button type="button" class="btn-secondary btn-sm preset-btn" data-preset="none">すべて解除</button>
+          </div>
+          <div class="gen-check-grid" id="generationChecks">
+            <label class="gen-check"><input type="checkbox" value="1" checked /><span>第1世代（赤・緑・青・ピカチュウ）</span></label>
+            <label class="gen-check"><input type="checkbox" value="2" checked /><span>第2世代（金・銀・クリスタル）</span></label>
+            <label class="gen-check"><input type="checkbox" value="3" checked /><span>第3世代（ルビー・サファイアなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="4" checked /><span>第4世代（ダイヤモンド・パールなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="5" checked /><span>第5世代（ブラック・ホワイトなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="6" checked /><span>第6世代（X・Yなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="7" checked /><span>第7世代（サン・ムーンなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="8" checked /><span>第8世代（ソード・シールドなど）</span></label>
+            <label class="gen-check"><input type="checkbox" value="legends" checked /><span>Legends アルセウス</span></label>
+            <label class="gen-check"><input type="checkbox" value="9" checked /><span>第9世代（スカーレット・バイオレット）</span></label>
+          </div>
+          <p class="muted" style="margin-top:8px;">ポケモンは全種類が対象です。チェックした世代のうち、そのポケモンに存在する日本語の図鑑説明文から、世代もランダムに選びます。</p>
           <div style="margin-top:12px;">
             <div class="muted" style="margin-bottom:6px;">世代ごとの文章サンプル（ピカチュウ）</div>
             <div id="generationSamples" class="result-entry">サンプルを読み込み中...</div>
@@ -828,7 +888,7 @@
 
           <div id="writeFormArea">
             <div class="result-entry" style="border-color:#64748b; margin-bottom:12px;">
-              <strong style="color:var(--accent-yellow);">第<span id="writingSampleGeneration">?</span>世代の文章の雰囲気サンプル</strong>
+              <strong style="color:var(--accent-yellow);"><span id="writingSampleTitle">文章の雰囲気サンプル</span></strong>
               <p id="writingSampleText" style="margin-top:6px;">サンプルを表示します。</p>
               <p class="muted" style="margin-top:6px;">※ 書き方の参考用に作成した創作例です。実際の図鑑説明文ではありません。</p>
             </div>
@@ -1027,6 +1087,30 @@
       return speciesCache.get(url);
     }
 
+    // ソフト名（PokeAPIのバージョン名 → 日本語表記）
+    const VERSION_NAMES_JA = {
+      "red": "赤", "blue": "青", "yellow": "ピカチュウ",
+      "gold": "金", "silver": "銀", "crystal": "クリスタル",
+      "ruby": "ルビー", "sapphire": "サファイア", "emerald": "エメラルド",
+      "firered": "ファイアレッド", "leafgreen": "リーフグリーン",
+      "diamond": "ダイヤモンド", "pearl": "パール", "platinum": "プラチナ",
+      "heartgold": "ハートゴールド", "soulsilver": "ソウルシルバー",
+      "black": "ブラック", "white": "ホワイト", "black-2": "ブラック2", "white-2": "ホワイト2",
+      "x": "X", "y": "Y", "omega-ruby": "オメガルビー", "alpha-sapphire": "アルファサファイア",
+      "sun": "サン", "moon": "ムーン", "ultra-sun": "ウルトラサン", "ultra-moon": "ウルトラムーン",
+      "lets-go-pikachu": "Let's Go! ピカチュウ", "lets-go-eevee": "Let's Go! イーブイ",
+      "sword": "ソード", "shield": "シールド",
+      "brilliant-diamond": "ブリリアントダイヤモンド", "shining-pearl": "シャイニングパール",
+      "legends-arceus": "Legends アルセウス",
+      "scarlet": "スカーレット", "violet": "バイオレット"
+    };
+
+    // 画面に表示する「分類｜第N世代（ソフト名）の図鑑説明」
+    function promptCatLine(prompt) {
+      const soft = prompt.version ? `（${prompt.version}）` : "";
+      return `${prompt.cat}｜第${prompt.generation || "?"}世代${soft}の図鑑説明`;
+    }
+
     function generationOfVersion(version) {
       for (const [gen, versions] of Object.entries(GENERATION_VERSIONS)) {
         if (versions.includes(version)) return Number(gen);
@@ -1047,12 +1131,37 @@
       return String(text == null ? "" : text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
     }
 
+    // 出題範囲の区分：第1〜9世代と「legends」（Legends アルセウス）。表示上の世代は legends → 第8世代
+    const ALL_CATEGORIES = ["1", "2", "3", "4", "5", "6", "7", "8", "legends", "9"];
+    const KANA_CATEGORIES = ["1", "2", "3", "4", "5"];
+    const KANJI_CATEGORIES = ["6", "7", "8", "legends", "9"];
+
+    function categoryOfVersion(versionName) {
+      if (versionName === "legends-arceus") return "legends";
+      const gen = generationOfVersion(versionName);
+      return gen ? String(gen) : null;
+    }
+
+    function generationOfCategory(cat) {
+      return cat === "legends" ? 8 : Number(cat);
+    }
+
+    // 部屋に保存した選択（"6,7,legends" など）を区分の集合に変換する。古い形式（all / kanji / 数字）にも対応
+    function parseGenerationChoice(choice) {
+      const raw = String(choice == null ? "all" : choice);
+      if (raw === "all" || raw === "") return new Set(ALL_CATEGORIES);
+      if (raw === "kanji") return new Set(KANJI_CATEGORIES);
+      return new Set(raw.split(",").map((x) => x.trim()).filter((x) => ALL_CATEGORIES.includes(x)));
+    }
+
+    // 区分ごとに、ソフト別の説明文を全て集める（同じ文章は1つにまとめる）
     function japaneseDescriptions(species) {
-      const byGeneration = {};
+      const byCategory = {};
       for (const entry of (species.flavor_text_entries || [])) {
         if (!["ja", "ja-Hrkt"].includes(entry.language.name)) continue;
-        const gen = generationOfVersion(entry.version.name);
-        if (!gen) continue;
+        const cat = categoryOfVersion(entry.version.name);
+        if (!cat) continue;
+        const gen = generationOfCategory(cat);
         let text;
         if (gen <= 5) {
           // 第1〜第5世代（ひらがな表記）：空白は残す
@@ -1062,13 +1171,23 @@
           if (entry.language.name !== "ja") continue;
           text = fixDigits(entry.flavor_text.replace(/[\s\u3000\u00a0]+/g, ""));
         }
-        if (text) byGeneration[gen] = text;
+        if (!text) continue;
+        const softName = VERSION_NAMES_JA[entry.version.name] || entry.version.name;
+        if (!byCategory[cat]) byCategory[cat] = [];
+        // 同じ文章のソフトはまとめる（例：スカーレット・バイオレット）
+        const same = byCategory[cat].find((d) => d.text === text);
+        if (same) {
+          if (!same.softs.includes(softName)) same.softs.push(softName);
+        } else {
+          byCategory[cat].push({ text, softs: [softName] });
+        }
       }
-      return byGeneration;
+      return byCategory;
     }
 
     async function pickNextPrompt(usedIds = [], generationChoice = "all") {
       const allSpecies = await speciesListPromise;
+      const selected = parseGenerationChoice(generationChoice);
       const used = new Set(usedIds.map(String));
       const candidates = [...allSpecies];
       for (let i = candidates.length - 1; i > 0; i--) {
@@ -1080,25 +1199,24 @@
         if (!id || used.has(id)) continue;
         const species = await getSpecies(item.url);
         const descriptions = japaneseDescriptions(species);
-        const available = Object.keys(descriptions).map(Number);
-        const eligible = generationChoice === "all"
-          ? available
-          : generationChoice === "kanji"
-            ? available.filter(g => g >= 6)
-            : available.filter(g => g === Number(generationChoice));
+        const eligible = Object.keys(descriptions).filter((c) => selected.has(c));
         if (!eligible.length) continue;
-        const gen = eligible[Math.floor(Math.random() * eligible.length)];
+        const cat = eligible[Math.floor(Math.random() * eligible.length)];
+        const gen = generationOfCategory(cat);
+        // 同じ世代でソフトごとに文章が違う場合は、どれか1つをランダムに選ぶ
+        const picked = descriptions[cat][Math.floor(Math.random() * descriptions[cat].length)];
         return {
           id: String(species.id),
           no: `No.${String(species.id).padStart(4, "0")}`,
           name: japaneseName(species),
           cat: japaneseGenus(species),
           generation: gen,
-          dex: descriptions[gen]
+          dex: picked.text,
+          version: picked.softs.join("・")
         };
       }
       if (used.size) return pickNextPrompt([], generationChoice);
-      throw new Error("選択した世代の日本語図鑑説明文が見つかりませんでした。世代を「全世代」に変更してください。");
+      throw new Error("選択した世代の日本語図鑑説明文が見つかりませんでした。世代の選択を変更してください。");
     }
 
     // 世代ごとの文章の雰囲気を示す創作サンプル。
@@ -1115,21 +1233,37 @@
       9: "頭の角で地面の揺れを感じ、遠くにいる仲間へ知らせる。"
     };
 
+    // Legends アルセウスは、古めかしい文語調の特殊な文体（短い文で、「〜なり」「〜す」「〜し」などで終わる）
+    const LEGENDS_SOFT_NAME = "Legends アルセウス";
+    const LEGENDS_STYLE_SAMPLE =
+      "水辺の岩場に巣を築きし小さき獣なり。夜になれば尾の先に光を灯し仲間に居場所を知らす。";
+
     function renderGenerationSamples() {
       const target = $("generationSamples");
-      target.innerHTML = Object.entries(GENERATION_STYLE_SAMPLES).map(([gen, sample]) => `
+      // 第8世代 → Legends アルセウス → 第9世代 の順に並べる
+      const rows = [];
+      Object.entries(GENERATION_STYLE_SAMPLES).forEach(([gen, sample]) => {
+        rows.push([`第${gen}世代`, sample]);
+        if (Number(gen) === 8) rows.push([LEGENDS_SOFT_NAME, LEGENDS_STYLE_SAMPLE]);
+      });
+      target.innerHTML = rows.map(([label, sample]) => `
         <div style="padding:7px 0;border-bottom:1px solid #334155;">
-          <strong style="color:var(--accent-yellow);">第${gen}世代</strong>
+          <strong style="color:var(--accent-yellow);">${escapeHtml(label)}</strong>
           <div>${escapeHtml(sample)}</div>
         </div>
       `).join("");
     }
 
-    function renderWritingSample(generation) {
+    function renderWritingSample(generation, version) {
       const gen = Number(generation) || 1;
-      $("writingSampleGeneration").textContent = String(gen);
-      $("writingSampleText").textContent =
-        GENERATION_STYLE_SAMPLES[gen] || GENERATION_STYLE_SAMPLES[1];
+      // Legends アルセウスの説明文が出題された時だけ、専用の文体サンプルを表示する
+      const isLegends = version === LEGENDS_SOFT_NAME;
+      $("writingSampleTitle").textContent = isLegends
+        ? `第${gen}世代（${LEGENDS_SOFT_NAME}）の文章の雰囲気サンプル`
+        : `第${gen}世代の文章の雰囲気サンプル`;
+      $("writingSampleText").textContent = isLegends
+        ? LEGENDS_STYLE_SAMPLE
+        : (GENERATION_STYLE_SAMPLES[gen] || GENERATION_STYLE_SAMPLES[1]);
     }
 
     // ★ バージョン表記：ここに好きな値を入れると、画面上部のタイトル下に表示されます（空なら非表示）
@@ -1211,6 +1345,40 @@
       return val || "トレーナー";
     }
 
+    // ---- 出題する世代のチェックボックスとプリセット ----
+    function getSelectedGenerations() {
+      return [...document.querySelectorAll("#generationChecks input:checked")].map((el) => el.value);
+    }
+
+    function setSelectedGenerations(values) {
+      const set = new Set(values);
+      document.querySelectorAll("#generationChecks input").forEach((el) => { el.checked = set.has(el.value); });
+      updatePresetHighlight();
+    }
+
+    function updatePresetHighlight() {
+      const current = getSelectedGenerations();
+      const presets = { all: ALL_CATEGORIES, kanji: KANJI_CATEGORIES, kana: KANA_CATEGORIES, none: [] };
+      document.querySelectorAll("#generationPresets .preset-btn").forEach((btn) => {
+        const target = presets[btn.dataset.preset] || [];
+        const same = target.length === current.length && target.every((v) => current.includes(v));
+        btn.classList.toggle("active", same);
+      });
+    }
+
+    function initGenerationChecks() {
+      document.querySelectorAll("#generationPresets .preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const map = { all: ALL_CATEGORIES, kanji: KANJI_CATEGORIES, kana: KANA_CATEGORIES, none: [] };
+          setSelectedGenerations(map[btn.dataset.preset] || []);
+        });
+      });
+      document.querySelectorAll("#generationChecks input").forEach((el) => {
+        el.addEventListener("change", updatePresetHighlight);
+      });
+      updatePresetHighlight();
+    }
+
     function initVersionLabel() {
       const v = String(APP_VERSION || "").trim();
       const el = $("appVersionLabel");
@@ -1264,7 +1432,13 @@
         return;
       }
       const maxRounds = parseInt($("maxRoundsSelect").value, 10) || 5;
-      const generation = $("generationSelect").value;
+      const generation = getSelectedGenerations().join(",");
+      if (!generation) {
+        showError("出題する世代を1つ以上選んでください。");
+        btn.disabled = false;
+        btn.textContent = "合言葉ルームを作成する";
+        return;
+      }
       const nick = getNickname();
 
       const initialRoom = {
@@ -1288,7 +1462,8 @@
             joinedAt: Date.now()
           }
         },
-        createdAt: Date.now()
+        createdAt: Date.now(),
+        lastActiveAt: Date.now()
       };
 
       try {
@@ -1302,6 +1477,7 @@
           return;
         }
         subscribeToRoom(code);
+        cleanupStaleRooms();
         playTone(784, 0.1, "square", 0);
         playTone(1046, 0.12, "square", 0.09);
       } catch (err) {
@@ -1354,7 +1530,9 @@
           };
           return players;
         }));
+        ref.child("lastActiveAt").set(Date.now()).catch(() => {});
         subscribeToRoom(code);
+        cleanupStaleRooms();
         playTone(784, 0.1);
       } catch (err) {
         showError("ルーム参加エラー: " + err.message);
@@ -1364,13 +1542,53 @@
       }
     }
 
+    // ---- 部屋の自動クリーンアップ ----
+    const STALE_ROOM_MS = 24 * 60 * 60 * 1000;   // 24時間更新がない部屋は削除対象
+    const HEARTBEAT_MS = 5 * 60 * 1000;          // 入室中は5分ごとに「最終更新」を記録
+    let heartbeatTimer = null;
+
+    function touchRoom() {
+      if (!roomRef || !latestRoomData) return;
+      roomRef.child("lastActiveAt").set(Date.now()).catch(() => {});
+    }
+
+    function stopHeartbeat() {
+      if (heartbeatTimer) {
+        clearInterval(heartbeatTimer);
+        heartbeatTimer = null;
+      }
+    }
+
+    // 24時間以上更新のない部屋を削除する（作成・参加のたびに実行。失敗しても無視する）
+    async function cleanupStaleRooms() {
+      try {
+        const cutoff = Date.now() - STALE_ROOM_MS;
+        const snap = await db.ref("rooms").orderByChild("lastActiveAt").endAt(cutoff).limitToFirst(20).get();
+        if (!snap.exists()) return;
+        const codes = Object.keys(snap.val() || {});
+        for (const code of codes) {
+          if (code === currentRoomCode) continue;
+          // 削除の直前にもう一度、本当に古い部屋かを確認する
+          await db.ref("rooms/" + code).transaction((room) => {
+            if (!room) return room;
+            const last = room.lastActiveAt || room.createdAt || 0;
+            return last < cutoff ? null : room;
+          });
+        }
+      } catch (err) {
+        console.warn("古い部屋の整理をスキップしました:", err && err.message);
+      }
+    }
+
     function subscribeToRoom(code) {
       if (roomRef) {
         roomRef.off();
       }
+      stopHeartbeat();
       currentRoomCode = code;
       roomRef = db.ref("rooms/" + code);
       $("leaveRoomBtn").classList.remove("hidden");
+      heartbeatTimer = setInterval(touchRoom, HEARTBEAT_MS);
 
       roomRef.on("value", (snap) => {
         if (!snap.exists()) {
@@ -1386,14 +1604,23 @@
     }
 
     async function leaveRoom(removePlayer = true) {
-      if (roomRef) {
+      stopHeartbeat();
+      const ref = roomRef;
+      roomRef = null;
+      if (ref) {
+        // 先に購読を解除する（部屋を削除した時に、自分に「削除されました」と表示されないようにする）
+        ref.off();
         if (removePlayer) {
           try {
-            await roomRef.child("players/" + playerId).remove();
+            // 自分を退出させ、最後の1人だった場合は部屋ごと削除する
+            await ref.transaction((room) => {
+              if (!room) return room;
+              if (room.players) delete room.players[playerId];
+              if (!room.players || Object.keys(room.players).length === 0) return null;
+              return room;
+            });
           } catch (_) {}
         }
-        roomRef.off();
-        roomRef = null;
       }
       currentRoomCode = null;
       latestRoomData = null;
@@ -1601,8 +1828,8 @@
         $("writingProgressText").textContent = `提出: ${submittedCount} / ${playerList.length}`;
         $("writePokeNum").textContent = prompt.no;
         $("writePokeName").textContent = prompt.name;
-        $("writePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
-        renderWritingSample(prompt.generation || 1);
+        $("writePokeCat").textContent = promptCatLine(prompt);
+        renderWritingSample(prompt.generation || 1, prompt.version);
 
         // 書き直し中は提出を取り下げている（未提出扱い）ので、入力フォームを表示する
         const showForm = !mySubmitted;
@@ -1627,7 +1854,7 @@
         $("votingProgressText").textContent = `投票: ${votedCount} / ${playerList.length}`;
         $("votePokeNum").textContent = prompt.no;
         $("votePokeName").textContent = prompt.name;
-        $("votePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
+        $("votePokeCat").textContent = promptCatLine(prompt);
 
         const choices = [{ id: "real", text: fixDigits(prompt.dex), isOwn: false }];
         Object.entries(lies).forEach(([lid, lieObj]) => {
@@ -1657,7 +1884,7 @@
             const isSelected = pendingChoice === c.id;
             btn.className = "choice-btn" + (c.isOwn ? " locked" : "") + (myVote === c.id ? " voted" : "") + (isSelected ? " selected" : "");
             btn.disabled = c.isOwn;
-            btn.innerHTML = `${escapeHtml(c.text)}${c.isOwn ? ' <span class="muted">（あなたのウソ）</span>' : ""}${myVote === c.id ? ' <strong style="color:var(--accent-yellow);">［投票済］</strong>' : ""}${isSelected && myVote !== c.id ? ' <strong style="color:var(--dex-blue);">［選択中］</strong>' : ""}`;
+            btn.innerHTML = `${escapeHtml(c.text)}${c.isOwn ? ' <span class="tag tag-lie" style="margin-left:6px;">あなたのウソ</span>' : ""}${myVote === c.id ? ' <strong style="color:var(--accent-yellow);">［投票済］</strong>' : ""}${isSelected && myVote !== c.id ? ' <strong style="color:var(--dex-blue);">［選択中］</strong>' : ""}`;
             if (!c.isOwn) {
               btn.addEventListener("click", () => {
                 pendingChoice = pendingChoice === c.id ? null : c.id;
@@ -1692,7 +1919,7 @@
         $("roundBadgeResult").textContent = `ROUND ${room.round} 結果発表`;
         $("resPokeNum").textContent = prompt.no;
         $("resPokeName").textContent = prompt.name;
-        $("resPokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
+        $("resPokeCat").textContent = promptCatLine(prompt);
 
         const chip = (pl, cls) => `<span class="vote-chip ${cls}">${pl.avatar || "🔴"} ${escapeHtml(pl.name || "不明")}</span>`;
         const votersOf = (choiceId) => Object.entries(votes)
@@ -1947,6 +2174,7 @@
     $("backLobbyBtn").addEventListener("click", () => leaveRoom(true));
 
     initVersionLabel();
+    initGenerationChecks();
     renderGenerationSamples();
   </script>
 </body>
