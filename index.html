@@ -786,6 +786,10 @@
             <div style="font-size: 1rem; font-weight: 800; color: #4ade80; margin-bottom: 4px;">
               ✓ ウソ説明文を送信しました！
             </div>
+            <div style="text-align: left; margin: 10px 0;">
+              <div class="muted" style="margin-bottom: 4px;">あなたが提出したウソ説明文</div>
+              <div id="mySubmittedLieText" class="result-entry" style="margin-bottom: 0; white-space: pre-wrap; color: var(--text-main);"></div>
+            </div>
             <p class="muted">全員の提出が終わると自動的に投票フェーズへ進みます。</p>
             <button id="editLieBtn" class="btn-secondary btn-sm" style="margin-top: 10px;" type="button">✏️ 書き直す（再入力）</button>
           </div>
@@ -1111,11 +1115,16 @@
       }
     }
 
+    let currentViewName = null;
     function showView(name) {
       Object.entries(views).forEach(([key, el]) => {
         el.classList.toggle("hidden", key !== name);
       });
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // 画面が切り替わった時だけ先頭へ戻す（同じ画面の再描画ではスクロール位置を保つ）
+      if (name !== currentViewName) {
+        currentViewName = name;
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     }
 
     function generateRoomCode() {
@@ -1488,6 +1497,7 @@
         $("writeSubmittedArea").classList.toggle("hidden", showForm);
         $("cancelEditLieBtn").classList.toggle("hidden", !(mySubmitted && editingLie));
         $("submitLieBtn").textContent = mySubmitted ? "書き直して再送信" : "ウソ説明文を送信";
+        $("mySubmittedLieText").textContent = mySubmitted ? lies[playerId].text : "";
         return;
       }
 
