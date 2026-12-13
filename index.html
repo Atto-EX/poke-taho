@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>ポケモン図鑑版 たほいや｜オンライン合言葉ルーム v0.7</title>
+  <title>ポケモン図鑑版 たほいや｜オンライン合言葉ルーム</title>
   <style>
     :root {
       --dex-red: #dc2626;
@@ -118,6 +118,16 @@
       word-break: keep-all;
     }
 
+    .version-badge {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 0 7px;
+      border: 1px solid rgba(254, 226, 226, 0.6);
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      vertical-align: middle;
+    }
     .dex-title-wrap p {
       font-size: 0.74rem;
       color: #fee2e2;
@@ -357,6 +367,8 @@
       font-size: 1.2rem;
       font-weight: 800;
       letter-spacing: 0.12em;
+      max-width: 100%;
+      word-break: break-all;
     }
 
     .player-list {
@@ -519,6 +531,54 @@
       background: rgba(20, 83, 45, 0.35);
     }
 
+    .vote-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .vote-label {
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-right: 2px;
+    }
+
+    .vote-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      border: 1px solid;
+    }
+
+    .vote-chip.correct {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent-green);
+      color: #bbf7d0;
+    }
+
+    .vote-chip.fooled {
+      background: rgba(250, 204, 21, 0.15);
+      border-color: var(--accent-yellow);
+      color: #fef08a;
+    }
+
+    .vote-none {
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    .vote-summary-title {
+      margin: 16px 0 4px;
+      font-weight: 800;
+      font-size: 0.95rem;
+    }
+
     .tag {
       display: inline-block;
       font-size: 0.72rem;
@@ -621,7 +681,7 @@
         </div>
         <div class="dex-title-wrap">
           <h1>ポケモン図鑑版 たほいや</h1>
-          <p>合言葉オンライン同期・GM不要モード</p>
+          <p>合言葉オンライン同期・GM不要モード <span id="appVersionLabel" class="version-badge hidden"></span></p>
         </div>
       </div>
       <div class="header-actions">
@@ -637,16 +697,9 @@
       <section id="lobbyView">
         <div class="card">
           <div class="section-title">① プレイヤー設定</div>
-          <div class="grid-2">
-            <div>
-              <label for="nicknameInput">ニックネーム</label>
-              <input id="nicknameInput" type="text" maxlength="16" placeholder="例：サトシ / ゲッコウガ" />
-            </div>
-            <div>
-              <label>アイコンを選択</label>
-              <div id="avatarPicker" class="avatar-picker"></div>
-            </div>
-          </div>
+          <label for="nicknameInput">ニックネーム</label>
+          <input id="nicknameInput" type="text" maxlength="16" placeholder="例：サトシ / ゲッコウガ" />
+          <p class="muted" style="margin-top:6px;">アイコンは参加時に自動で割り当てられます（同じ部屋では重複しません）。</p>
         </div>
 
         <div class="card">
@@ -676,8 +729,19 @@
           <div class="card">
             <div class="section-title">③ 新しい部屋を作る</div>
             <p class="muted" style="margin-bottom: 10px;">
-              6桁の合言葉を発行します。身内に合言葉を伝えて集まりましょう。
+              好きな合言葉を決めて部屋を作ります。身内に合言葉を伝えて集まりましょう。
             </p>
+            <div style="margin-bottom: 12px;">
+              <label for="createCodeInput">合言葉（4〜20文字）</label>
+              <input
+                id="createCodeInput"
+                type="text"
+                maxlength="20"
+                autocomplete="off"
+                placeholder="例：pikachu2026 / ひみつのあいことば"
+                style="font-weight: 800;"
+              />
+            </div>
             <div style="margin-bottom: 12px;">
               <label for="maxRoundsSelect">ラウンド数</label>
               <select id="maxRoundsSelect">
@@ -695,18 +759,17 @@
           <div class="card">
             <div class="section-title">④ 合言葉で参加する</div>
             <p class="muted" style="margin-bottom: 10px;">
-              部屋を作った人から聞いた6桁の合言葉を入力してください。
+              部屋を作った人から聞いた合言葉を入力してください。
             </p>
             <div style="margin-bottom: 12px;">
-              <label for="joinCodeInput">合言葉（6文字）</label>
+              <label for="joinCodeInput">合言葉</label>
               <input
                 id="joinCodeInput"
                 type="text"
-                maxlength="6"
-                autocapitalize="characters"
+                maxlength="20"
                 autocomplete="off"
-                placeholder="例：K9P2XA"
-                style="text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800;"
+                placeholder="部屋を作った人と同じ合言葉"
+                style="font-weight: 800;"
               />
             </div>
             <button id="joinRoomBtn" class="btn-success" style="width: 100%;" type="button">
@@ -769,6 +832,9 @@
               <p id="writingSampleText" style="margin-top:6px;">サンプルを表示します。</p>
               <p class="muted" style="margin-top:6px;">※ 書き方の参考用に作成した創作例です。実際の図鑑説明文ではありません。</p>
             </div>
+            <p id="editingNotice" class="muted hidden" style="margin-bottom: 8px; color: var(--accent-yellow);">
+              ✏️ 書き直し中は「未提出」として扱われます。再送信すると提出済みに戻ります。
+            </p>
             <label for="lieInput">いかにも本物の図鑑に書いてありそうな「ウソ説明文」を入力！</label>
             <textarea
               id="lieInput"
@@ -777,7 +843,7 @@
             ></textarea>
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
               <span class="muted"><span id="lieCharCount">0</span> / 160文字</span>
-              <button id="cancelEditLieBtn" class="btn-secondary hidden" type="button">キャンセル</button>
+              <button id="cancelEditLieBtn" class="btn-secondary hidden" type="button">キャンセル（元の文章で提出）</button>
               <button id="submitLieBtn" class="btn-primary" style="flex: 1; min-width: 170px;" type="button">ウソ説明文を送信</button>
             </div>
           </div>
@@ -976,6 +1042,11 @@
       return species.genera?.find(n => n.language.name === "ja-Hrkt")?.genus || species.genera?.find(n => n.language.name === "ja")?.genus || "ポケモン";
     }
 
+    // 全角数字を半角数字に統一する
+    function fixDigits(text) {
+      return String(text == null ? "" : text).replace(/[０-９]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0));
+    }
+
     function japaneseDescriptions(species) {
       const byGeneration = {};
       for (const entry of (species.flavor_text_entries || [])) {
@@ -985,11 +1056,11 @@
         let text;
         if (gen <= 5) {
           // 第1〜第5世代（ひらがな表記）：空白は残す
-          text = entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim();
+          text = fixDigits(entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim());
         } else {
           // 第6世代以降：漢字表記（ja）のみ使用し、空白は全て削除
           if (entry.language.name !== "ja") continue;
-          text = entry.flavor_text.replace(/[\s\u3000\u00a0]+/g, "");
+          text = fixDigits(entry.flavor_text.replace(/[\s\u3000\u00a0]+/g, ""));
         }
         if (text) byGeneration[gen] = text;
       }
@@ -1061,7 +1132,15 @@
         GENERATION_STYLE_SAMPLES[gen] || GENERATION_STYLE_SAMPLES[1];
     }
 
-    const AVATARS = ["🔴", "🔵", "🟡", "🟢", "🟣", "⚡"];
+    // ★ バージョン表記：ここに好きな値を入れると、画面上部のタイトル下に表示されます（空なら非表示）
+    const APP_VERSION = "";
+
+    // アイコンは参加時に自動で割り当てられます（同じ部屋では重複しないように選ばれます）
+    const AVATARS = [
+      "🔴", "🔵", "🟡", "🟢", "🟣", "⚡", "🔥", "💧",
+      "🌿", "🌙", "⭐", "❄️", "🪨", "🐉", "🍃", "🌸",
+      "🎈", "🍎", "🍇", "🦋", "🐟", "🐾", "💎", "🎵"
+    ];
 
     let soundEnabled = true;
     let audioCtx = null;
@@ -1083,13 +1162,13 @@
     }
 
     const playerId = "p_" + Math.random().toString(36).slice(2, 10);
-    let selectedAvatar = AVATARS[0];
     let currentRoomCode = null;
     let roomRef = null;
     let latestRoomData = null;
     let lastPhase = null;
     let lastRound = null;
-    let editingLie = false;      // 提出済みのウソ説明文を書き直し中か
+    let editingLie = false;      // 提出済みのウソ説明文を書き直し中か（書き直し中は未提出扱い）
+    let backupLie = null;        // 書き直し前の提出内容（キャンセル時に戻す）
     let pendingChoice = null;    // 投票フェーズで選択中（未確定）の選択肢
     let choiceSignature = "";    // 選択肢リストの再描画判定用
     let voteSending = false;
@@ -1127,36 +1206,38 @@
       }
     }
 
-    function generateRoomCode() {
-      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      let code = "";
-      for (let i = 0; i < 6; i++) {
-        code += chars[Math.floor(Math.random() * chars.length)];
-      }
-      return code;
-    }
-
     function getNickname() {
       const val = $("nicknameInput").value.trim();
       return val || "トレーナー";
     }
 
-    function initAvatars() {
-      const picker = $("avatarPicker");
-      picker.innerHTML = "";
-      AVATARS.forEach((emo, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "avatar-btn" + (idx === 0 ? " selected" : "");
-        btn.textContent = emo;
-        btn.addEventListener("click", () => {
-          selectedAvatar = emo;
-          picker.querySelectorAll(".avatar-btn").forEach((b) => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          playTone(660, 0.06);
-        });
-        picker.appendChild(btn);
-      });
+    function initVersionLabel() {
+      const v = String(APP_VERSION || "").trim();
+      const el = $("appVersionLabel");
+      el.textContent = v;
+      el.classList.toggle("hidden", !v);
+    }
+
+    // 使われていないアイコンからランダムに選ぶ（全部使用済みなら使用数が最小のものから選ぶ）
+    function pickAvatar(usedList) {
+      const count = new Map(AVATARS.map((a) => [a, 0]));
+      usedList.forEach((a) => { if (count.has(a)) count.set(a, count.get(a) + 1); });
+      const min = Math.min(...count.values());
+      const pool = AVATARS.filter((a) => count.get(a) === min);
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    // 合言葉の正規化と検証
+    function normalizeRoomCode(raw) {
+      return String(raw || "").normalize("NFKC").trim().toUpperCase();
+    }
+    function validateRoomCode(code) {
+      if (!code) return "合言葉を入力してください。";
+      if (code.length < 4 || code.length > 20) return "合言葉は4〜20文字で入力してください。";
+      if (/[\s.$#\[\]\/\u0000-\u001f\u007f]/.test(code)) {
+        return "合言葉に空白や . $ # [ ] / は使えません。";
+      }
+      return "";
     }
 
     function withTimeout(promise, ms = 8000) {
@@ -1174,7 +1255,14 @@
       btn.disabled = true;
       btn.textContent = "ルーム作成中...";
 
-      const code = generateRoomCode();
+      const code = normalizeRoomCode($("createCodeInput").value);
+      const codeError = validateRoomCode(code);
+      if (codeError) {
+        showError(codeError);
+        btn.disabled = false;
+        btn.textContent = "合言葉ルームを作成する";
+        return;
+      }
       const maxRounds = parseInt($("maxRoundsSelect").value, 10) || 5;
       const generation = $("generationSelect").value;
       const nick = getNickname();
@@ -1193,7 +1281,7 @@
           [playerId]: {
             id: playerId,
             name: nick,
-            avatar: selectedAvatar,
+            avatar: pickAvatar([]),
             score: 0,
             streak: 0,
             maxStreak: 0,
@@ -1204,7 +1292,15 @@
       };
 
       try {
-        await withTimeout(db.ref("rooms/" + code).set(initialRoom));
+        // 既に同じ合言葉のルームがある場合は上書きせず、エラーにする
+        const result = await withTimeout(db.ref("rooms/" + code).transaction((current) => {
+          if (current !== null) return undefined;
+          return initialRoom;
+        }));
+        if (!result.committed) {
+          showError(`合言葉「${code}」は既に使われています。別の合言葉にしてください。`);
+          return;
+        }
         subscribeToRoom(code);
         playTone(784, 0.1, "square", 0);
         playTone(1046, 0.12, "square", 0.09);
@@ -1218,9 +1314,10 @@
 
     async function joinRoom() {
       showError("");
-      const code = $("joinCodeInput").value.trim().toUpperCase();
-      if (code.length !== 6) {
-        showError("6桁の合言葉を入力してください。");
+      const code = normalizeRoomCode($("joinCodeInput").value);
+      const codeError = validateRoomCode(code);
+      if (codeError) {
+        showError(codeError);
         return;
       }
 
@@ -1237,21 +1334,26 @@
           showError(`合言葉「${code}」のルームが見つかりません。`);
           return;
         }
-        await withTimeout(ref.child("players/" + playerId).update({
-          id: playerId,
-          name: nick,
-          avatar: selectedAvatar,
-          joinedAt: Date.now()
+        // 他の参加者と被らないアイコンを割り当てる（再参加時は元のアイコンを維持）
+        await withTimeout(ref.child("players").transaction((players) => {
+          players = players || {};
+          const me = players[playerId] || {};
+          const others = Object.entries(players)
+            .filter(([id]) => id !== playerId)
+            .map(([, pl]) => pl && pl.avatar);
+          const keep = me.avatar && !others.includes(me.avatar);
+          players[playerId] = {
+            ...me,
+            id: playerId,
+            name: nick,
+            avatar: keep ? me.avatar : pickAvatar(others),
+            joinedAt: Date.now(),
+            score: typeof me.score === "number" ? me.score : 0,
+            streak: typeof me.streak === "number" ? me.streak : 0,
+            maxStreak: typeof me.maxStreak === "number" ? me.maxStreak : 0
+          };
+          return players;
         }));
-        const existingPlayerSnap = await withTimeout(ref.child("players/" + playerId).get());
-        const pData = existingPlayerSnap.val() || {};
-        if (typeof pData.score !== "number") {
-          await withTimeout(ref.child("players/" + playerId).update({
-            score: 0,
-            streak: 0,
-            maxStreak: 0
-          }));
-        }
         subscribeToRoom(code);
         playTone(784, 0.1);
       } catch (err) {
@@ -1298,6 +1400,7 @@
       lastPhase = null;
       lastRound = null;
       editingLie = false;
+      backupLie = null;
       pendingChoice = null;
       choiceSignature = "";
       $("leaveRoomBtn").classList.add("hidden");
@@ -1339,7 +1442,14 @@
 
     async function submitLie() {
       if (!currentRoomCode || !latestRoomData) return;
-      const text = $("lieInput").value.trim();
+      let text = $("lieInput").value.trim();
+      // ひらがな表記の世代（第1〜第5世代）では、全角スペースを半角スペースに統一する
+      const promptGen = Number(latestRoomData.currentPrompt && latestRoomData.currentPrompt.generation);
+      if (promptGen && promptGen <= 5) {
+        text = text.replace(/\u3000/g, " ");
+      }
+      // 全角数字は半角数字に統一する
+      text = fixDigits(text);
       if (!text) {
         showError("ウソ説明文を入力してください。");
         return;
@@ -1359,6 +1469,7 @@
         if (latestRoomData) renderRoom(latestRoomData);
         return;
       }
+      backupLie = null;
       playTone(660, 0.08);
       if (latestRoomData) renderRoom(latestRoomData);
       await checkAutoAdvanceWriting();
@@ -1448,6 +1559,7 @@
 
       if (room.phase !== lastPhase || room.round !== lastRound) {
         editingLie = false;
+        backupLie = null;
         pendingChoice = null;
         choiceSignature = "";
         if (room.phase === "writing") {
@@ -1492,11 +1604,13 @@
         $("writePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
         renderWritingSample(prompt.generation || 1);
 
-        const showForm = !mySubmitted || editingLie;
+        // 書き直し中は提出を取り下げている（未提出扱い）ので、入力フォームを表示する
+        const showForm = !mySubmitted;
         $("writeFormArea").classList.toggle("hidden", !showForm);
         $("writeSubmittedArea").classList.toggle("hidden", showForm);
-        $("cancelEditLieBtn").classList.toggle("hidden", !(mySubmitted && editingLie));
-        $("submitLieBtn").textContent = mySubmitted ? "書き直して再送信" : "ウソ説明文を送信";
+        $("cancelEditLieBtn").classList.toggle("hidden", !(editingLie && backupLie));
+        $("editingNotice").classList.toggle("hidden", !editingLie);
+        $("submitLieBtn").textContent = editingLie ? "書き直して再送信" : "ウソ説明文を送信";
         $("mySubmittedLieText").textContent = mySubmitted ? lies[playerId].text : "";
         return;
       }
@@ -1515,12 +1629,12 @@
         $("votePokeName").textContent = prompt.name;
         $("votePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
 
-        const choices = [{ id: "real", text: prompt.dex, isOwn: false }];
+        const choices = [{ id: "real", text: fixDigits(prompt.dex), isOwn: false }];
         Object.entries(lies).forEach(([lid, lieObj]) => {
           if (lieObj && lieObj.text) {
             choices.push({
               id: "lie_" + lid,
-              text: lieObj.text,
+              text: fixDigits(lieObj.text),
               isOwn: lid === playerId
             });
           }
@@ -1580,15 +1694,20 @@
         $("resPokeName").textContent = prompt.name;
         $("resPokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
 
-        const votersForReal = Object.entries(votes)
-          .filter(([, v]) => v && v.choiceId === "real")
-          .map(([vid]) => players[vid]?.name || "不明");
+        const chip = (pl, cls) => `<span class="vote-chip ${cls}">${pl.avatar || "🔴"} ${escapeHtml(pl.name || "不明")}</span>`;
+        const votersOf = (choiceId) => Object.entries(votes)
+          .filter(([, v]) => v && v.choiceId === choiceId)
+          .map(([vid]) => players[vid] || { name: "不明" });
 
+        const realVoters = votersOf("real");
         let html = `
           <div class="result-entry real">
             <div><span class="tag tag-real">本物の図鑑説明文</span></div>
-            <div style="margin: 6px 0; font-weight: 700;">${escapeHtml(prompt.dex)}</div>
-            <div class="muted">正解した人: ${votersForReal.length ? votersForReal.map(escapeHtml).join("、") : "なし"}</div>
+            <div style="margin: 6px 0; font-weight: 700;">${escapeHtml(fixDigits(prompt.dex))}</div>
+            <div class="vote-row">
+              <span class="vote-label">✅ 正解した人（${realVoters.length}人）</span>
+              ${realVoters.length ? realVoters.map((pl) => chip(pl, "correct")).join("") : '<span class="vote-none">なし</span>'}
+            </div>
           </div>
         `;
 
@@ -1596,18 +1715,52 @@
           if (!lieObj || !lieObj.text) return;
           const author = players[lid]?.name || "不明";
           const avatar = players[lid]?.avatar || "🟣";
-          const trickedNames = Object.entries(votes)
-            .filter(([, v]) => v && v.choiceId === "lie_" + lid)
-            .map(([vid]) => players[vid]?.name || "不明");
+          const fooled = votersOf("lie_" + lid);
 
           html += `
             <div class="result-entry">
-              <div><span class="tag tag-lie">ウソ</span> <strong>${avatar} ${escapeHtml(author)}</strong></div>
-              <div style="margin: 6px 0;">${escapeHtml(lieObj.text)}</div>
-              <div class="muted">騙された人（${trickedNames.length}人）: ${trickedNames.length ? trickedNames.map(escapeHtml).join("、") : "なし"}</div>
+              <div><span class="tag tag-lie">ウソ</span> <strong>${avatar} ${escapeHtml(author)}</strong> の作</div>
+              <div style="margin: 6px 0;">${escapeHtml(fixDigits(lieObj.text))}</div>
+              <div class="vote-row">
+                <span class="vote-label">🎭 騙された人（${fooled.length}人）</span>
+                ${fooled.length ? fooled.map((pl) => chip(pl, "fooled")).join("") : '<span class="vote-none">なし</span>'}
+              </div>
             </div>
           `;
         });
+
+        // 誰が誰に投票したかの一覧
+        const voterRows = Object.values(players)
+          .sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0))
+          .map((pl) => {
+            const v = votes[pl.id];
+            let target = '<span class="vote-none">未投票</span>';
+            let verdict = "－";
+            if (v && v.choiceId === "real") {
+              target = "本物の図鑑説明文";
+              verdict = '<strong style="color:#4ade80;">⭕ 正解</strong>';
+            } else if (v && v.choiceId && v.choiceId.startsWith("lie_")) {
+              const lp = players[v.choiceId.replace("lie_", "")] || {};
+              target = `${lp.avatar || "🟣"} ${escapeHtml(lp.name || "不明")} のウソ`;
+              verdict = '<strong style="color:#facc15;">❌ 騙された</strong>';
+            }
+            return `
+              <tr>
+                <td class="player-col">${pl.avatar || "🔴"} ${escapeHtml(pl.name)}</td>
+                <td class="player-col">${target}</td>
+                <td>${verdict}</td>
+              </tr>`;
+          })
+          .join("");
+        html += `
+          <div class="vote-summary-title">誰が誰に投票した？</div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>投票した人</th><th>投票先</th><th>結果</th></tr></thead>
+              <tbody>${voterRows}</tbody>
+            </table>
+          </div>
+        `;
         $("resultEntries").innerHTML = html;
 
         $("scoreboardBody").innerHTML = playerList
@@ -1698,18 +1851,54 @@
 
     $("submitLieBtn").addEventListener("click", submitLie);
 
-    $("editLieBtn").addEventListener("click", () => {
-      const mine = (latestRoomData && latestRoomData.lies && latestRoomData.lies[playerId] && latestRoomData.lies[playerId].text) || "";
+    $("editLieBtn").addEventListener("click", async () => {
+      if (!currentRoomCode || !latestRoomData) return;
+      const mine = latestRoomData.lies && latestRoomData.lies[playerId];
+      if (!mine || !mine.text) return;
+      backupLie = { playerId, text: mine.text, submittedAt: mine.submittedAt || Date.now() };
       editingLie = true;
-      $("lieInput").value = mine;
-      $("lieCharCount").textContent = String(mine.length);
+      $("lieInput").value = mine.text;
+      $("lieCharCount").textContent = String(mine.text.length);
+      try {
+        // 書き直し中は提出を取り下げて「未提出」にする（投票フェーズ中は何もしない）
+        const result = await db.ref("rooms/" + currentRoomCode).transaction((room) => {
+          if (!room || room.phase !== "writing") return room;
+          if (room.lies) delete room.lies[playerId];
+          return room;
+        });
+        const phase = result.snapshot && result.snapshot.val() && result.snapshot.val().phase;
+        if (phase !== "writing") {
+          editingLie = false;
+          backupLie = null;
+        }
+      } catch (err) {
+        editingLie = false;
+        backupLie = null;
+        showError("書き直しの開始に失敗しました: " + err.message);
+      }
       if (latestRoomData) renderRoom(latestRoomData);
-      $("lieInput").focus();
+      if (editingLie) $("lieInput").focus();
     });
 
-    $("cancelEditLieBtn").addEventListener("click", () => {
+    $("cancelEditLieBtn").addEventListener("click", async () => {
+      if (!currentRoomCode || !backupLie) return;
+      const backup = backupLie;
       editingLie = false;
+      backupLie = null;
+      $("lieInput").value = "";
+      $("lieCharCount").textContent = "0";
+      try {
+        await db.ref("rooms/" + currentRoomCode).transaction((room) => {
+          if (!room || room.phase !== "writing") return room;
+          room.lies = room.lies || {};
+          room.lies[playerId] = backup;
+          return room;
+        });
+      } catch (err) {
+        showError("元の文章の復元に失敗しました: " + err.message);
+      }
       if (latestRoomData) renderRoom(latestRoomData);
+      await checkAutoAdvanceWriting();
     });
 
     $("confirmVoteBtn").addEventListener("click", async () => {
@@ -1757,7 +1946,7 @@
     $("rematchBtn").addEventListener("click", () => startRound(1, true));
     $("backLobbyBtn").addEventListener("click", () => leaveRoom(true));
 
-    initAvatars();
+    initVersionLabel();
     renderGenerationSamples();
   </script>
 </body>
