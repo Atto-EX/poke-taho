@@ -2,13 +2,12 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ポケモン図鑑版 たほいや｜オンライン合言葉ルーム</title>
   <style>
     :root {
       --dex-red: #dc2626;
       --dex-red-dark: #991b1b;
-      --dex-red-light: #ef4444;
       --dex-blue: #38bdf8;
       --dex-blue-glow: rgba(56, 189, 248, 0.55);
       --screen-bg: #111827;
@@ -21,32 +20,40 @@
       --accent-purple: #a855f7;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
     }
 
     body {
       font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
       background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
       color: var(--text-main);
-      min-height: 100vh;
-      padding: 16px;
-      line-height: 1.6;
+      min-height: 100dvh;
+      padding: max(10px, env(safe-area-inset-top)) 10px max(18px, env(safe-area-inset-bottom)) 10px;
+      line-height: 1.55;
     }
 
     .app-shell {
-      max-width: 860px;
+      width: 100%;
+      max-width: 840px;
       margin: 0 auto;
       background: linear-gradient(180deg, var(--dex-red) 0%, var(--dex-red-dark) 100%);
-      border-radius: 28px;
-      padding: 20px;
+      border-radius: 22px;
+      padding: 14px;
       box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.65),
+        0 18px 42px rgba(0, 0, 0, 0.65),
         inset 0 2px 0 rgba(255, 255, 255, 0.35),
-        inset 0 -6px 0 rgba(0, 0, 0, 0.35);
-      border: 3px solid #450a0a;
+        inset 0 -5px 0 rgba(0, 0, 0, 0.35);
+      border: 2px solid #450a0a;
     }
 
     /* 図鑑上部ヘッダー＆レンズ */
@@ -54,84 +61,96 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding-bottom: 16px;
-      margin-bottom: 18px;
-      border-bottom: 3px solid rgba(0, 0, 0, 0.35);
-      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 2px solid rgba(0, 0, 0, 0.35);
     }
 
     .lens-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
     }
 
     .main-lens {
-      width: 58px;
-      height: 58px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #e0f2fe 0%, var(--dex-blue) 45%, #0284c7 100%);
-      border: 5px solid #f8fafc;
+      border: 4px solid #f8fafc;
       box-shadow:
-        0 0 18px var(--dex-blue-glow),
-        0 4px 10px rgba(0, 0, 0, 0.45);
+        0 0 14px var(--dex-blue-glow),
+        0 3px 8px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
     }
 
     .mini-leds {
       display: flex;
-      gap: 7px;
+      gap: 5px;
       align-items: center;
+      flex-shrink: 0;
     }
 
     .led {
-      width: 14px;
-      height: 14px;
+      width: 10px;
+      height: 10px;
       border-radius: 50%;
-      border: 2px solid rgba(0, 0, 0, 0.45);
+      border: 1.5px solid rgba(0, 0, 0, 0.45);
     }
 
     .led.red { background: #f87171; }
     .led.yellow { background: #facc15; }
     .led.green { background: #4ade80; }
 
+    .dex-title-wrap {
+      min-width: 0;
+    }
+
     .dex-title-wrap h1 {
-      font-size: clamp(1.2rem, 3vw, 1.75rem);
+      font-size: clamp(1.02rem, 4.2vw, 1.55rem);
       font-weight: 800;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.02em;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      line-height: 1.25;
+      word-break: keep-all;
     }
 
     .dex-title-wrap p {
-      font-size: 0.82rem;
+      font-size: 0.74rem;
       color: #fee2e2;
+      line-height: 1.3;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     /* メイン液晶スクリーン */
     .dex-screen {
       background: var(--screen-bg);
-      border-radius: 18px;
-      border: 12px solid #e5e7eb;
+      border-radius: 14px;
+      border: 6px solid #e5e7eb;
       box-shadow:
-        inset 0 4px 18px rgba(0, 0, 0, 0.8),
-        0 6px 16px rgba(0, 0, 0, 0.4);
-      padding: 20px;
-      min-height: 420px;
+        inset 0 4px 16px rgba(0, 0, 0, 0.85),
+        0 4px 12px rgba(0, 0, 0, 0.4);
+      padding: 14px;
+      min-height: 360px;
+      width: 100%;
     }
 
     .card {
       background: var(--screen-panel);
       border: 1px solid var(--screen-border);
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 16px;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+      width: 100%;
     }
 
     .card:last-child {
@@ -139,45 +158,91 @@
     }
 
     .section-title {
-      font-size: 1.05rem;
+      font-size: 0.98rem;
       font-weight: 700;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       color: var(--accent-yellow);
     }
 
     .muted {
       color: var(--text-muted);
-      font-size: 0.88rem;
+      font-size: 0.84rem;
     }
 
     .grid-2 {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      body {
+        padding: 18px;
+      }
+      .app-shell {
+        border-radius: 28px;
+        padding: 20px;
+      }
+      .main-lens {
+        width: 56px;
+        height: 56px;
+        border-width: 5px;
+      }
+      .led {
+        width: 13px;
+        height: 13px;
+      }
+      .dex-screen {
+        border-width: 11px;
+        border-radius: 18px;
+        padding: 20px;
+      }
+      .card {
+        padding: 18px;
+        margin-bottom: 16px;
+      }
+      .grid-2 {
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+      }
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: #d1d5db;
       margin-bottom: 6px;
       font-weight: 600;
     }
 
+    /* スマホで自動ズームされないよう font-size: 16px を確保 */
     input[type="text"],
     textarea,
     select {
       width: 100%;
+      max-width: 100%;
       background: #0f172a;
       color: var(--text-main);
-      border: 1px solid #475569;
+      border: 1.5px solid #475569;
       border-radius: 10px;
-      padding: 11px 13px;
-      font-size: 0.96rem;
+      padding: 11px 12px;
+      font-size: 16px;
       font-family: inherit;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select {
+      background-image: linear-gradient(45deg, transparent 50%, #94a3b8 50%),
+                        linear-gradient(135deg, #94a3b8 50%, transparent 50%);
+      background-position: calc(100% - 18px) calc(50% - 2px),
+                           calc(100% - 12px) calc(50% - 2px);
+      background-size: 6px 6px, 6px 6px;
+      background-repeat: no-repeat;
+      padding-right: 34px;
     }
 
     input[type="text"]:focus,
@@ -190,33 +255,37 @@
 
     textarea {
       resize: vertical;
-      min-height: 92px;
+      min-height: 96px;
+      line-height: 1.5;
     }
 
     .avatar-picker {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
-      margin-top: 6px;
+      margin-top: 4px;
     }
 
     .avatar-btn {
       width: 44px;
       height: 44px;
+      min-height: 44px;
+      padding: 0;
       border-radius: 50%;
       border: 2px solid #475569;
       background: #0f172a;
-      font-size: 1.35rem;
+      font-size: 1.3rem;
       cursor: pointer;
       display: grid;
       place-items: center;
       transition: transform 0.12s, border-color 0.12s;
+      touch-action: manipulation;
     }
 
     .avatar-btn.selected {
       border-color: var(--accent-yellow);
       background: #1e293b;
-      transform: scale(1.08);
+      transform: scale(1.06);
     }
 
     button {
@@ -224,10 +293,12 @@
       font-weight: 700;
       border: none;
       border-radius: 10px;
-      padding: 11px 16px;
+      padding: 12px 14px;
+      min-height: 46px;
       font-size: 0.95rem;
       cursor: pointer;
       transition: transform 0.1s, opacity 0.15s, background 0.15s;
+      touch-action: manipulation;
     }
 
     button:active:not(:disabled) {
@@ -260,48 +331,66 @@
     }
 
     .btn-sm {
-      padding: 6px 11px;
-      font-size: 0.82rem;
+      padding: 7px 10px;
+      min-height: 36px;
+      font-size: 0.8rem;
       border-radius: 8px;
+    }
+
+    .room-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 12px;
     }
 
     .room-badge {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
       background: #0f172a;
       border: 2px dashed var(--accent-yellow);
       color: var(--accent-yellow);
-      padding: 8px 14px;
+      padding: 7px 12px;
       border-radius: 10px;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
     }
 
     .player-list {
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 10px;
+      gap: 8px;
+      margin-top: 8px;
     }
 
     .player-chip {
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 999px;
-      padding: 6px 13px;
+      padding: 5px 11px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.9rem;
+      gap: 6px;
+      font-size: 0.85rem;
+      max-width: 100%;
+    }
+
+    .player-chip strong, .player-chip span.pname {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 130px;
     }
 
     .status-pill {
-      font-size: 0.75rem;
-      padding: 2px 8px;
+      font-size: 0.72rem;
+      padding: 2px 7px;
       border-radius: 999px;
       font-weight: 700;
+      flex-shrink: 0;
     }
 
     .status-done {
@@ -314,28 +403,37 @@
       color: #facc15;
     }
 
+    .phase-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
     .poke-banner {
       background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
       border-left: 5px solid var(--dex-blue);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
     }
 
     .poke-num {
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: var(--dex-blue);
       font-weight: 800;
     }
 
     .poke-name {
-      font-size: 1.5rem;
+      font-size: clamp(1.25rem, 5vw, 1.55rem);
       font-weight: 800;
       margin: 2px 0;
     }
 
     .poke-cat {
-      font-size: 0.9rem;
+      font-size: 0.86rem;
       color: #cbd5e1;
     }
 
@@ -351,10 +449,12 @@
       background: #0f172a;
       border: 1.5px solid #475569;
       color: var(--text-main);
-      padding: 14px 16px;
+      padding: 13px 14px;
       border-radius: 12px;
       font-weight: 500;
+      font-size: 0.94rem;
       line-height: 1.55;
+      word-break: break-word;
     }
 
     .choice-btn:hover:not(:disabled) {
@@ -377,9 +477,10 @@
     .result-entry {
       background: #0f172a;
       border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 14px;
+      border-radius: 10px;
+      padding: 12px;
       margin-bottom: 10px;
+      word-break: break-word;
     }
 
     .result-entry.real {
@@ -389,7 +490,7 @@
 
     .tag {
       display: inline-block;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
       padding: 2px 8px;
       border-radius: 6px;
@@ -406,22 +507,46 @@
       color: #fff;
     }
 
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
     table {
       width: 100%;
       border-collapse: collapse;
-      margin-top: 8px;
-      font-size: 0.92rem;
+      margin-top: 6px;
+      font-size: 0.88rem;
     }
 
     th, td {
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-bottom: 1px solid #334155;
       text-align: left;
+      white-space: nowrap;
+    }
+
+    td.player-col {
+      white-space: normal;
+      word-break: break-word;
     }
 
     th {
       color: #94a3b8;
-      font-size: 0.82rem;
+      font-size: 0.78rem;
+    }
+
+    .action-stack {
+      margin-top: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .action-stack {
+        flex-direction: row;
+      }
     }
 
     .force-bar {
@@ -433,18 +558,19 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #94a3b8;
     }
 
     .error-box {
-      background: rgba(220, 38, 38, 0.2);
+      background: rgba(220, 38, 38, 0.22);
       border: 1px solid #f87171;
       color: #fecaca;
-      padding: 10px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
-      margin-bottom: 14px;
-      font-size: 0.88rem;
+      margin-bottom: 12px;
+      font-size: 0.85rem;
+      word-break: break-word;
     }
 
     .hidden {
@@ -464,11 +590,11 @@
         </div>
         <div class="dex-title-wrap">
           <h1>ポケモン図鑑版 たほいや</h1>
-          <p>合言葉オンライン同期・GM不要の自律進行モード</p>
+          <p>合言葉オンライン同期・GM不要モード</p>
         </div>
       </div>
       <div class="header-actions">
-        <button id="soundToggleBtn" class="btn-secondary btn-sm" type="button">🔊 効果音: ON</button>
+        <button id="soundToggleBtn" class="btn-secondary btn-sm" type="button">🔊 ON</button>
         <button id="leaveRoomBtn" class="btn-secondary btn-sm hidden" type="button">退出</button>
       </div>
     </header>
@@ -495,7 +621,7 @@
         <div class="grid-2">
           <div class="card">
             <div class="section-title">② 新しい部屋を作る</div>
-            <p class="muted" style="margin-bottom: 12px;">
+            <p class="muted" style="margin-bottom: 10px;">
               6桁の合言葉を発行します。身内に合言葉を伝えて集まりましょう。
             </p>
             <div style="margin-bottom: 12px;">
@@ -514,7 +640,7 @@
 
           <div class="card">
             <div class="section-title">③ 合言葉で参加する</div>
-            <p class="muted" style="margin-bottom: 12px;">
+            <p class="muted" style="margin-bottom: 10px;">
               部屋を作った人から聞いた6桁の合言葉を入力してください。
             </p>
             <div style="margin-bottom: 12px;">
@@ -523,8 +649,10 @@
                 id="joinCodeInput"
                 type="text"
                 maxlength="6"
+                autocapitalize="characters"
+                autocomplete="off"
                 placeholder="例：K9P2XA"
-                style="text-transform: uppercase; letter-spacing: 0.15em; font-weight: 800;"
+                style="text-transform: uppercase; letter-spacing: 0.14em; font-weight: 800;"
               />
             </div>
             <button id="joinRoomBtn" class="btn-success" style="width: 100%;" type="button">
@@ -537,27 +665,27 @@
       <!-- 2. ルーム待機画面 -->
       <section id="waitingView" class="hidden">
         <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
+          <div class="room-top-row">
             <div>
               <div class="muted">現在の合言葉</div>
-              <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px;">
+              <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px; flex-wrap: wrap;">
                 <span id="roomCodeDisplay" class="room-badge">------</span>
                 <button id="copyCodeBtn" class="btn-secondary btn-sm" type="button">コピー</button>
               </div>
             </div>
-            <div style="text-align: right;">
+            <div>
               <div class="muted">ラウンド設定</div>
-              <div id="roomRoundsDisplay" style="font-weight: 800; font-size: 1.05rem;">5ラウンド</div>
+              <div id="roomRoundsDisplay" style="font-weight: 800; font-size: 1rem; margin-top: 4px;">5ラウンド</div>
             </div>
           </div>
 
-          <div style="margin-top: 18px;">
+          <div style="margin-top: 16px;">
             <div class="muted">参加メンバー（<span id="playerCountLabel">0</span>人）</div>
             <div id="waitingPlayerList" class="player-list"></div>
           </div>
 
-          <div style="margin-top: 22px; display: flex; gap: 12px; flex-wrap: wrap;">
-            <button id="startGameBtn" class="btn-warning" style="flex: 1; min-width: 200px;" type="button">
+          <div style="margin-top: 18px;">
+            <button id="startGameBtn" class="btn-warning" style="width: 100%;" type="button">
               全員でゲーム開始！（GM不要）
             </button>
           </div>
@@ -570,7 +698,7 @@
       <!-- 3. ウソ説明文 入力フェーズ -->
       <section id="writingView" class="hidden">
         <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div class="phase-meta-row">
             <span class="status-pill status-wait" id="roundBadgeWriting">ROUND 1</span>
             <span class="muted" id="writingProgressText">提出状況: 0 / 0</span>
           </div>
@@ -588,20 +716,20 @@
               maxlength="160"
               placeholder="例：あたまの せんが ぴんと たつと じしんの まえぶれを 10ふんまえに キャッチする。"
             ></textarea>
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 10px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
               <span class="muted"><span id="lieCharCount">0</span> / 160文字</span>
-              <button id="submitLieBtn" class="btn-primary" type="button">ウソ説明文を送信</button>
+              <button id="submitLieBtn" class="btn-primary" style="flex: 1; min-width: 170px;" type="button">ウソ説明文を送信</button>
             </div>
           </div>
 
-          <div id="writeSubmittedArea" class="hidden" style="padding: 16px; background: #0f172a; border-radius: 12px; text-align: center;">
-            <div style="font-size: 1.1rem; font-weight: 800; color: #4ade80; margin-bottom: 6px;">
+          <div id="writeSubmittedArea" class="hidden" style="padding: 14px; background: #0f172a; border-radius: 10px; text-align: center;">
+            <div style="font-size: 1rem; font-weight: 800; color: #4ade80; margin-bottom: 4px;">
               ✓ ウソ説明文を送信しました！
             </div>
             <p class="muted">全員の提出が終わると自動的に投票フェーズへ進みます。</p>
           </div>
 
-          <div style="margin-top: 16px;">
+          <div style="margin-top: 14px;">
             <div class="muted">入力状況</div>
             <div id="writingStatusList" class="player-list"></div>
           </div>
@@ -618,7 +746,7 @@
       <!-- 4. 本物投票フェーズ -->
       <section id="votingView" class="hidden">
         <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div class="phase-meta-row">
             <span class="status-pill status-wait" id="roundBadgeVoting">ROUND 1｜本物を見抜け！</span>
             <span class="muted" id="votingProgressText">投票状況: 0 / 0</span>
           </div>
@@ -629,13 +757,13 @@
             <div class="poke-cat" id="votePokeCat">ぶんるい</div>
           </div>
 
-          <p class="muted" style="margin-bottom: 12px;">
+          <p class="muted" style="margin-bottom: 10px;">
             本物の図鑑説明文だと思うものを1つ選んでください（自分が書いたウソには投票できません）。
           </p>
 
           <div id="choiceList" class="choice-list"></div>
 
-          <div style="margin-top: 16px;">
+          <div style="margin-top: 14px;">
             <div class="muted">投票状況</div>
             <div id="votingStatusList" class="player-list"></div>
           </div>
@@ -652,9 +780,9 @@
       <!-- 5. ラウンド結果発表＆採点フェーズ -->
       <section id="resultView" class="hidden">
         <div class="card">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <div class="phase-meta-row">
             <span class="status-pill status-done" id="roundBadgeResult">ROUND 1 結果発表</span>
-            <span class="muted">正解: +2pt（連続正解ボーナスあり） / 騙した人数 × +2pt</span>
+            <span class="muted">正解: +2pt（連続ボーナスあり） / 騙した人数 × +2pt</span>
           </div>
 
           <div class="poke-banner">
@@ -668,19 +796,21 @@
 
         <div class="card">
           <div class="section-title">現在のスコアランキング</div>
-          <table>
-            <thead>
-              <tr>
-                <th>順位</th>
-                <th>プレイヤー</th>
-                <th>連続正解</th>
-                <th>合計pt</th>
-              </tr>
-            </thead>
-            <tbody id="scoreboardBody"></tbody>
-          </table>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>プレイヤー</th>
+                  <th>連続</th>
+                  <th>合計pt</th>
+                </tr>
+              </thead>
+              <tbody id="scoreboardBody"></tbody>
+            </table>
+          </div>
 
-          <div style="margin-top: 18px; display: flex; gap: 12px; flex-wrap: wrap;">
+          <div class="action-stack">
             <button id="nextRoundBtn" class="btn-warning" style="flex: 1;" type="button">
               次のラウンドへ進む
             </button>
@@ -694,23 +824,25 @@
       <!-- 6. 最終リザルト画面 -->
       <section id="finalView" class="hidden">
         <div class="card" style="text-align: center;">
-          <div class="section-title" style="justify-content: center; font-size: 1.3rem;">
+          <div class="section-title" style="justify-content: center; font-size: 1.2rem;">
             🏆 最終結果発表 🏆
           </div>
-          <div id="championBanner" style="font-size: 1.4rem; font-weight: 800; color: var(--accent-yellow); margin: 12px 0;"></div>
-          <table>
-            <thead>
-              <tr>
-                <th>順位</th>
-                <th>プレイヤー</th>
-                <th>最大連続正解</th>
-                <th>最終スコア</th>
-              </tr>
-            </thead>
-            <tbody id="finalScoreboardBody"></tbody>
-          </table>
-          <div style="margin-top: 22px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button id="rematchBtn" class="btn-success" type="button">
+          <div id="championBanner" style="font-size: 1.2rem; font-weight: 800; color: var(--accent-yellow); margin: 10px 0; word-break: break-word;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>順位</th>
+                  <th>プレイヤー</th>
+                  <th>最大連続</th>
+                  <th>最終pt</th>
+                </tr>
+              </thead>
+              <tbody id="finalScoreboardBody"></tbody>
+            </table>
+          </div>
+          <div class="action-stack" style="justify-content: center;">
+            <button id="rematchBtn" class="btn-success" style="flex: 1;" type="button">
               同じメンバーでもう1戦遊ぶ
             </button>
             <button id="backLobbyBtn" class="btn-secondary" type="button">
@@ -722,12 +854,11 @@
     </main>
   </div>
 
-  <!-- Firebase Realtime Database (v10 compat for single-file browser reliability) -->
+  <!-- Firebase Realtime Database (v10 compat) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // いただいた Firebase 設定
     const firebaseConfig = {
       apiKey: "AIzaSyDVxk8wJ2YyVyetJ1FqVCe0RIFX7jEMMr8",
       authDomain: "poke-taho.firebaseapp.com",
@@ -741,7 +872,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // 図鑑お題プリセット（36種類）
     const POKEDEX_PRESETS = [
       { no: "No.025", name: "ピカチュウ", cat: "ねずみポケモン", dex: "ほっぺたの りょう側に ちいさな でんきぶくろを もつ。ピンチの ときに ほうでんする。" },
       { no: "No.054", name: "コダック", cat: "あひるポケモン", dex: "いつも ずつうに なやんでいる。ずつうが はげしく なると ふしぎな ちからを つかいだす。" },
@@ -783,7 +913,6 @@
 
     const AVATARS = ["🔴", "🔵", "🟡", "🟢", "🟣", "⚡"];
 
-    // 効果音（Web Audio API）
     let soundEnabled = true;
     let audioCtx = null;
     function playTone(freq, duration = 0.09, type = "square", delay = 0) {
@@ -803,7 +932,6 @@
       } catch (_) {}
     }
 
-    // 状態管理
     const playerId = "p_" + Math.random().toString(36).slice(2, 10);
     let selectedAvatar = AVATARS[0];
     let currentRoomCode = null;
@@ -812,7 +940,6 @@
     let lastPhase = null;
     let lastRound = null;
 
-    // DOM要素
     const $ = (id) => document.getElementById(id);
     const views = {
       lobby: $("lobbyView"),
@@ -838,6 +965,7 @@
       Object.entries(views).forEach(([key, el]) => {
         el.classList.toggle("hidden", key !== name);
       });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function generateRoomCode() {
@@ -849,21 +977,11 @@
       return code;
     }
 
-    function shuffleArray(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
-      }
-      return copy;
-    }
-
     function getNickname() {
       const val = $("nicknameInput").value.trim();
       return val || "トレーナー";
     }
 
-    // アバター初期化
     function initAvatars() {
       const picker = $("avatarPicker");
       picker.innerHTML = "";
@@ -891,9 +1009,21 @@
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
-    // ルーム作成
+    function withTimeout(promise, ms = 8000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error("Firebaseとの通信がタイムアウトしました。Firebase Console で Realtime Database が作成済みか・ルールが読み書き許可になっているか確認してください。")), ms)
+        )
+      ]);
+    }
+
     async function createRoom() {
       showError("");
+      const btn = $("createRoomBtn");
+      btn.disabled = true;
+      btn.textContent = "ルーム作成中...";
+
       const code = generateRoomCode();
       const maxRounds = parseInt($("maxRoundsSelect").value, 10) || 5;
       const nick = getNickname();
@@ -922,16 +1052,18 @@
       };
 
       try {
-        await db.ref("rooms/" + code).set(initialRoom);
+        await withTimeout(db.ref("rooms/" + code).set(initialRoom));
         subscribeToRoom(code);
         playTone(784, 0.1, "square", 0);
         playTone(1046, 0.12, "square", 0.09);
       } catch (err) {
-        showError("ルーム作成に失敗しました。Firebase Realtime Database の有効化やルール設定を確認してください: " + err.message);
+        showError("ルーム作成エラー: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "合言葉ルームを作成する";
       }
     }
 
-    // ルーム参加
     async function joinRoom() {
       showError("");
       const code = $("joinCodeInput").value.trim().toUpperCase();
@@ -939,34 +1071,42 @@
         showError("6桁の合言葉を入力してください。");
         return;
       }
+
+      const btn = $("joinRoomBtn");
+      btn.disabled = true;
+      btn.textContent = "参加中...";
+
       const nick = getNickname();
       const ref = db.ref("rooms/" + code);
 
       try {
-        const snap = await ref.get();
+        const snap = await withTimeout(ref.get());
         if (!snap.exists()) {
           showError(`合言葉「${code}」のルームが見つかりません。`);
           return;
         }
-        await ref.child("players/" + playerId).update({
+        await withTimeout(ref.child("players/" + playerId).update({
           id: playerId,
           name: nick,
           avatar: selectedAvatar,
           joinedAt: Date.now()
-        });
-        const existingPlayerSnap = await ref.child("players/" + playerId).get();
+        }));
+        const existingPlayerSnap = await withTimeout(ref.child("players/" + playerId).get());
         const pData = existingPlayerSnap.val() || {};
         if (typeof pData.score !== "number") {
-          await ref.child("players/" + playerId).update({
+          await withTimeout(ref.child("players/" + playerId).update({
             score: 0,
             streak: 0,
             maxStreak: 0
-          });
+          }));
         }
         subscribeToRoom(code);
         playTone(784, 0.1);
       } catch (err) {
-        showError("ルームへの参加に失敗しました: " + err.message);
+        showError("ルーム参加エラー: " + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "ルームに参加する";
       }
     }
 
@@ -1009,7 +1149,6 @@
       showView("lobby");
     }
 
-    // ゲーム開始 / 次ラウンド開始
     async function startRound(nextRoundNum, resetScores = false) {
       if (!currentRoomCode || !latestRoomData) return;
       const ref = db.ref("rooms/" + currentRoomCode);
@@ -1037,7 +1176,6 @@
       await ref.update(updates);
     }
 
-    // ウソ説明文送信
     async function submitLie() {
       if (!currentRoomCode || !latestRoomData) return;
       const text = $("lieInput").value.trim();
@@ -1055,7 +1193,6 @@
       await checkAutoAdvanceWriting();
     }
 
-    // 全員提出で投票フェーズへ自動遷移
     async function checkAutoAdvanceWriting() {
       if (!currentRoomCode) return;
       const ref = db.ref("rooms/" + currentRoomCode);
@@ -1073,7 +1210,6 @@
       });
     }
 
-    // 投票送信
     async function castVote(choiceId) {
       if (!currentRoomCode || !latestRoomData) return;
       if (choiceId === "lie_" + playerId) {
@@ -1090,7 +1226,6 @@
       await checkAutoAdvanceVoting();
     }
 
-    // 全員投票で結果発表＆採点へ自動遷移
     async function checkAutoAdvanceVoting() {
       if (!currentRoomCode) return;
       const ref = db.ref("rooms/" + currentRoomCode);
@@ -1109,18 +1244,11 @@
       });
     }
 
-    // 採点ロジック（トランザクション内で1度だけ実行）
     function applyScoringInTransaction(room) {
       const players = room.players || {};
       const lies = room.lies || {};
       const votes = room.votes || {};
 
-      const roundDelta = {};
-      Object.keys(players).forEach((pid) => {
-        roundDelta[pid] = { pts: 0, trickedBy: [] };
-      });
-
-      // 1. 正解投票の加点＆連続正解ボーナス
       Object.entries(votes).forEach(([voterId, v]) => {
         if (!players[voterId]) return;
         if (v.choiceId === "real") {
@@ -1131,24 +1259,18 @@
           players[voterId].streak = newStreak;
           players[voterId].maxStreak = Math.max(players[voterId].maxStreak || 0, newStreak);
           players[voterId].score = (players[voterId].score || 0) + gained;
-          roundDelta[voterId].pts += gained;
         } else {
           players[voterId].streak = 0;
           if (v.choiceId && v.choiceId.startsWith("lie_")) {
             const liarId = v.choiceId.replace("lie_", "");
             if (players[liarId] && lies[liarId]) {
               players[liarId].score = (players[liarId].score || 0) + 2;
-              roundDelta[liarId].pts += 2;
-              roundDelta[liarId].trickedBy.push(players[voterId].name);
             }
           }
         }
       });
-
-      room.roundSummary = roundDelta;
     }
 
-    // 画面描画
     function renderRoom(room) {
       const players = room.players || {};
       const playerList = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
@@ -1190,7 +1312,7 @@
         const mySubmitted = Boolean(lies[playerId] && lies[playerId].text);
 
         $("roundBadgeWriting").textContent = `ROUND ${room.round}${room.maxRounds < 99 ? ` / ${room.maxRounds}` : ""}`;
-        $("writingProgressText").textContent = `提出状況: ${submittedCount} / ${playerList.length}`;
+        $("writingProgressText").textContent = `提出: ${submittedCount} / ${playerList.length}`;
         $("writePokeNum").textContent = prompt.no;
         $("writePokeName").textContent = prompt.name;
         $("writePokeCat").textContent = prompt.cat;
@@ -1201,7 +1323,7 @@
         $("writingStatusList").innerHTML = playerList
           .map((p) => {
             const done = Boolean(lies[p.id] && lies[p.id].text);
-            return `<span class="player-chip">${p.avatar || "🔴"} ${escapeHtml(p.name)} <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "提出済" : "入力中"}</span></span>`;
+            return `<span class="player-chip">${p.avatar || "🔴"} <span class="pname">${escapeHtml(p.name)}</span> <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "済" : "入力中"}</span></span>`;
           })
           .join("");
         return;
@@ -1216,7 +1338,7 @@
         const myVote = votes[playerId] ? votes[playerId].choiceId : null;
 
         $("roundBadgeVoting").textContent = `ROUND ${room.round}｜本物を見抜け！`;
-        $("votingProgressText").textContent = `投票状況: ${votedCount} / ${playerList.length}`;
+        $("votingProgressText").textContent = `投票: ${votedCount} / ${playerList.length}`;
         $("votePokeNum").textContent = prompt.no;
         $("votePokeName").textContent = prompt.name;
         $("votePokeCat").textContent = prompt.cat;
@@ -1232,7 +1354,6 @@
           }
         });
 
-        // ラウンドごとに決定的な並び順を作る
         const orderedChoices = shuffleBySeed(choices, `${room.code}_${room.round}`);
         $("choiceList").innerHTML = "";
         orderedChoices.forEach((c) => {
@@ -1250,7 +1371,7 @@
         $("votingStatusList").innerHTML = playerList
           .map((p) => {
             const done = Boolean(votes[p.id] && votes[p.id].choiceId);
-            return `<span class="player-chip">${p.avatar || "🔴"} ${escapeHtml(p.name)} <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "投票済" : "投票中"}</span></span>`;
+            return `<span class="player-chip">${p.avatar || "🔴"} <span class="pname">${escapeHtml(p.name)}</span> <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "済" : "投票中"}</span></span>`;
           })
           .join("");
         return;
@@ -1291,7 +1412,7 @@
             <div class="result-entry">
               <div><span class="tag tag-lie">ウソ</span> <strong>${avatar} ${escapeHtml(author)}</strong></div>
               <div style="margin: 6px 0;">${escapeHtml(lieObj.text)}</div>
-              <div class="muted">引っかかった人（${trickedNames.length}人）: ${trickedNames.length ? trickedNames.map(escapeHtml).join("、") : "なし"}</div>
+              <div class="muted">騙された人（${trickedNames.length}人）: ${trickedNames.length ? trickedNames.map(escapeHtml).join("、") : "なし"}</div>
             </div>
           `;
         });
@@ -1301,7 +1422,7 @@
           .map((p, i) => `
             <tr>
               <td><strong>${i + 1}位</strong></td>
-              <td>${p.avatar || "🔴"} ${escapeHtml(p.name)}</td>
+              <td class="player-col">${p.avatar || "🔴"} ${escapeHtml(p.name)}</td>
               <td>${p.streak || 0}連続</td>
               <td><strong>${p.score || 0} pt</strong></td>
             </tr>
@@ -1325,7 +1446,7 @@
           .map((p, i) => `
             <tr>
               <td><strong>${i + 1}位</strong></td>
-              <td>${p.avatar || "🔴"} ${escapeHtml(p.name)}</td>
+              <td class="player-col">${p.avatar || "🔴"} ${escapeHtml(p.name)}</td>
               <td>${p.maxStreak || 0}連続</td>
               <td><strong>${p.score || 0} pt</strong></td>
             </tr>
@@ -1359,10 +1480,9 @@
         .replace(/"/g, "&quot;");
     }
 
-    // イベント登録
     $("soundToggleBtn").addEventListener("click", () => {
       soundEnabled = !soundEnabled;
-      $("soundToggleBtn").textContent = soundEnabled ? "🔊 効果音: ON" : "🔇 効果音: OFF";
+      $("soundToggleBtn").textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
     });
 
     $("leaveRoomBtn").addEventListener("click", () => leaveRoom(true));
