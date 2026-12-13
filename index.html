@@ -440,7 +440,7 @@
     .choice-list {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 14px;
     }
 
     .choice-btn {
@@ -449,17 +449,48 @@
       background: #0f172a;
       border: 1.5px solid #475569;
       color: var(--text-main);
-      padding: 13px 14px;
+      padding: 16px 14px;
+      min-height: 56px;
       border-radius: 12px;
       font-weight: 500;
       font-size: 0.94rem;
       line-height: 1.55;
       word-break: break-word;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    .choice-btn:hover:not(:disabled) {
+    @media (hover: hover) {
+      .choice-btn:hover:not(:disabled):not(.selected) {
+        border-color: var(--dex-blue);
+        background: #172554;
+      }
+    }
+
+    .choice-btn.selected {
       border-color: var(--dex-blue);
       background: #172554;
+      box-shadow: 0 0 0 3px var(--dex-blue-glow);
+    }
+
+    .vote-confirm-bar {
+      position: sticky;
+      bottom: 0;
+      margin-top: 14px;
+      padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px));
+      background: var(--screen-panel);
+      border-top: 1px solid var(--screen-border);
+      z-index: 5;
+    }
+
+    .vote-confirm-bar .muted {
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+    }
+
+    .vote-confirm-bar button {
+      width: 100%;
+      min-height: 52px;
     }
 
     .choice-btn.locked {
@@ -623,6 +654,7 @@
           <label for="generationSelect">図鑑説明文の世代</label>
           <select id="generationSelect">
             <option value="all" selected>全世代からランダム</option>
+            <option value="kanji">第6世代以降（漢字表記のみ）からランダム</option>
             <option value="1">第1世代（赤・緑・青・ピカチュウ）</option>
             <option value="2">第2世代（金・銀・クリスタル）</option>
             <option value="3">第3世代（ルビー・サファイアなど）</option>
@@ -741,10 +773,11 @@
             <textarea
               id="lieInput"
               maxlength="160"
-              placeholder="例：あたまの せんが ぴんと たつと じしんの まえぶれを 10ふんまえに キャッチする。"
+              placeholder=""
             ></textarea>
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap;">
               <span class="muted"><span id="lieCharCount">0</span> / 160文字</span>
+              <button id="cancelEditLieBtn" class="btn-secondary hidden" type="button">キャンセル</button>
               <button id="submitLieBtn" class="btn-primary" style="flex: 1; min-width: 170px;" type="button">ウソ説明文を送信</button>
             </div>
           </div>
@@ -754,11 +787,7 @@
               ✓ ウソ説明文を送信しました！
             </div>
             <p class="muted">全員の提出が終わると自動的に投票フェーズへ進みます。</p>
-          </div>
-
-          <div style="margin-top: 14px;">
-            <div class="muted">入力状況</div>
-            <div id="writingStatusList" class="player-list"></div>
+            <button id="editLieBtn" class="btn-secondary btn-sm" style="margin-top: 10px;" type="button">✏️ 書き直す（再入力）</button>
           </div>
 
           <div class="force-bar">
@@ -785,14 +814,14 @@
           </div>
 
           <p class="muted" style="margin-bottom: 10px;">
-            本物の図鑑説明文だと思うものを1つ選んでください（自分が書いたウソには投票できません）。
+            本物の図鑑説明文だと思うものをタップで選び、「投票する」ボタンで確定してください（自分が書いたウソには投票できません）。
           </p>
 
           <div id="choiceList" class="choice-list"></div>
 
-          <div style="margin-top: 14px;">
-            <div class="muted">投票状況</div>
-            <div id="votingStatusList" class="player-list"></div>
+          <div class="vote-confirm-bar">
+            <div id="voteConfirmHint" class="muted">説明文をタップして選び、下のボタンで投票を確定します。</div>
+            <button id="confirmVoteBtn" class="btn-primary" type="button" disabled>説明文を選んでください</button>
           </div>
 
           <div class="force-bar">
@@ -949,7 +978,15 @@
         if (!["ja", "ja-Hrkt"].includes(entry.language.name)) continue;
         const gen = generationOfVersion(entry.version.name);
         if (!gen) continue;
-        const text = entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim();
+        let text;
+        if (gen <= 5) {
+          // 第1〜第5世代（ひらがな表記）：空白は残す
+          text = entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim();
+        } else {
+          // 第6世代以降：漢字表記（ja）のみ使用し、空白は全て削除
+          if (entry.language.name !== "ja") continue;
+          text = entry.flavor_text.replace(/[\s\u3000\u00a0]+/g, "");
+        }
         if (text) byGeneration[gen] = text;
       }
       return byGeneration;
@@ -971,7 +1008,9 @@
         const available = Object.keys(descriptions).map(Number);
         const eligible = generationChoice === "all"
           ? available
-          : available.filter(g => g === Number(generationChoice));
+          : generationChoice === "kanji"
+            ? available.filter(g => g >= 6)
+            : available.filter(g => g === Number(generationChoice));
         if (!eligible.length) continue;
         const gen = eligible[Math.floor(Math.random() * eligible.length)];
         return {
@@ -990,11 +1029,11 @@
     // 世代ごとの文章の雰囲気を示す創作サンプル。
     // API側の日本語データ有無に左右されず、ロビーと入力画面の両方で必ず表示する。
     const GENERATION_STYLE_SAMPLES = {
-      1: "体に電気をためる。驚くと尻尾の先から放電する。",
-      2: "夜になると巣穴から出てくる。仲間と集まって光を灯し合う。",
-      3: "頬の袋にためた電気を使い、周りの空気を振動させる。",
-      4: "特殊な羽で空気の流れを読み、遠くの出来事を察知する。",
-      5: "激しく興奮すると体から光があふれ、周りのものを包み込む。",
+      1: "からだに でんきを ためる。おどろくと しっぽの さきから ほうでんする。",
+      2: "よるに なると すあなから でてくる。なかまと あつまって ひかりを ともしあう。",
+      3: "ほほの ふくろに ためた でんきを つかい、まわりの くうきを しんどうさせる。",
+      4: "とくべつな はねで くうきの ながれを よみ、とおくの できごとを さっちする。",
+      5: "はげしく こうふんすると からだから ひかりが あふれ、まわりの ものを つつみこむ。",
       6: "昔から森の守り神として伝えられ、姿を見た者には幸いが訪れる。",
       7: "すみかの地域によって体の色や性質が少しずつ異なっている。",
       8: "体内に宿したエネルギーを炎に変えて放ち、敵を押し戻す。",
@@ -1005,7 +1044,7 @@
       const target = $("generationSamples");
       target.innerHTML = Object.entries(GENERATION_STYLE_SAMPLES).map(([gen, sample]) => `
         <div style="padding:7px 0;border-bottom:1px solid #334155;">
-          <strong style="color:var(--accent-yellow);">第${gen}世代風</strong>
+          <strong style="color:var(--accent-yellow);">第${gen}世代</strong>
           <div>${escapeHtml(sample)}</div>
         </div>
       `).join("");
@@ -1046,6 +1085,10 @@
     let latestRoomData = null;
     let lastPhase = null;
     let lastRound = null;
+    let editingLie = false;      // 提出済みのウソ説明文を書き直し中か
+    let pendingChoice = null;    // 投票フェーズで選択中（未確定）の選択肢
+    let choiceSignature = "";    // 選択肢リストの再描画判定用
+    let voteSending = false;
 
     const $ = (id) => document.getElementById(id);
     const views = {
@@ -1245,6 +1288,9 @@
       latestRoomData = null;
       lastPhase = null;
       lastRound = null;
+      editingLie = false;
+      pendingChoice = null;
+      choiceSignature = "";
       $("leaveRoomBtn").classList.add("hidden");
       showView("lobby");
     }
@@ -1290,12 +1336,22 @@
         return;
       }
       showError("");
-      await db.ref(`rooms/${currentRoomCode}/lies/${playerId}`).set({
-        playerId,
-        text,
-        submittedAt: Date.now()
-      });
+      const wasEditing = editingLie;
+      editingLie = false;
+      try {
+        await db.ref(`rooms/${currentRoomCode}/lies/${playerId}`).set({
+          playerId,
+          text,
+          submittedAt: Date.now()
+        });
+      } catch (err) {
+        editingLie = wasEditing;
+        showError("送信に失敗しました: " + err.message);
+        if (latestRoomData) renderRoom(latestRoomData);
+        return;
+      }
       playTone(660, 0.08);
+      if (latestRoomData) renderRoom(latestRoomData);
       await checkAutoAdvanceWriting();
     }
 
@@ -1382,6 +1438,9 @@
       const playerList = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
 
       if (room.phase !== lastPhase || room.round !== lastRound) {
+        editingLie = false;
+        pendingChoice = null;
+        choiceSignature = "";
         if (room.phase === "writing") {
           $("lieInput").value = "";
           $("lieCharCount").textContent = "0";
@@ -1424,15 +1483,11 @@
         $("writePokeCat").textContent = `${prompt.cat}｜第${prompt.generation || "?"}世代の図鑑説明`;
         renderWritingSample(prompt.generation || 1);
 
-        $("writeFormArea").classList.toggle("hidden", mySubmitted);
-        $("writeSubmittedArea").classList.toggle("hidden", !mySubmitted);
-
-        $("writingStatusList").innerHTML = playerList
-          .map((p) => {
-            const done = Boolean(lies[p.id] && lies[p.id].text);
-            return `<span class="player-chip">${p.avatar || "🔴"} <span class="pname">${escapeHtml(p.name)}</span> <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "済" : "入力中"}</span></span>`;
-          })
-          .join("");
+        const showForm = !mySubmitted || editingLie;
+        $("writeFormArea").classList.toggle("hidden", !showForm);
+        $("writeSubmittedArea").classList.toggle("hidden", showForm);
+        $("cancelEditLieBtn").classList.toggle("hidden", !(mySubmitted && editingLie));
+        $("submitLieBtn").textContent = mySubmitted ? "書き直して再送信" : "ウソ説明文を送信";
         return;
       }
 
@@ -1462,25 +1517,45 @@
         });
 
         const orderedChoices = shuffleBySeed(choices, `${room.code}_${room.round}`);
-        $("choiceList").innerHTML = "";
-        orderedChoices.forEach((c) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "choice-btn" + (c.isOwn ? " locked" : "") + (myVote === c.id ? " voted" : "");
-          btn.disabled = c.isOwn;
-          btn.innerHTML = `${escapeHtml(c.text)}${c.isOwn ? ' <span class="muted">（あなたのウソ）</span>' : ""}${myVote === c.id ? ' <strong style="color:var(--accent-yellow);">［投票済］</strong>' : ""}`;
-          if (!c.isOwn) {
-            btn.addEventListener("click", () => castVote(c.id));
-          }
-          $("choiceList").appendChild(btn);
-        });
+        if (pendingChoice && !orderedChoices.some((c) => c.id === pendingChoice && !c.isOwn)) {
+          pendingChoice = null;
+        }
 
-        $("votingStatusList").innerHTML = playerList
-          .map((p) => {
-            const done = Boolean(votes[p.id] && votes[p.id].choiceId);
-            return `<span class="player-chip">${p.avatar || "🔴"} <span class="pname">${escapeHtml(p.name)}</span> <span class="status-pill ${done ? "status-done" : "status-wait"}">${done ? "済" : "投票中"}</span></span>`;
-          })
-          .join("");
+        // 他の人の投票で画面が再構築されて、タップ位置がずれないよう、内容が変わった時だけ描画する
+        const signature = JSON.stringify([orderedChoices.map((c) => [c.id, c.text, c.isOwn]), myVote, pendingChoice]);
+        if (signature !== choiceSignature) {
+          choiceSignature = signature;
+          const scrollY = window.scrollY;
+          $("choiceList").innerHTML = "";
+          orderedChoices.forEach((c) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            const isSelected = pendingChoice === c.id;
+            btn.className = "choice-btn" + (c.isOwn ? " locked" : "") + (myVote === c.id ? " voted" : "") + (isSelected ? " selected" : "");
+            btn.disabled = c.isOwn;
+            btn.innerHTML = `${escapeHtml(c.text)}${c.isOwn ? ' <span class="muted">（あなたのウソ）</span>' : ""}${myVote === c.id ? ' <strong style="color:var(--accent-yellow);">［投票済］</strong>' : ""}${isSelected && myVote !== c.id ? ' <strong style="color:var(--dex-blue);">［選択中］</strong>' : ""}`;
+            if (!c.isOwn) {
+              btn.addEventListener("click", () => {
+                pendingChoice = pendingChoice === c.id ? null : c.id;
+                if (latestRoomData) renderRoom(latestRoomData);
+              });
+            }
+            $("choiceList").appendChild(btn);
+          });
+          window.scrollTo(0, scrollY);
+        }
+
+        const confirmBtn = $("confirmVoteBtn");
+        if (!pendingChoice) {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = myVote ? "投票済み（変更するには別の説明文を選択）" : "説明文を選んでください";
+        } else if (pendingChoice === myVote) {
+          confirmBtn.disabled = true;
+          confirmBtn.textContent = "この説明文に投票済み";
+        } else {
+          confirmBtn.disabled = voteSending;
+          confirmBtn.textContent = myVote ? "投票先をこの説明文に変更する" : "この説明文に投票する";
+        }
         return;
       }
 
@@ -1612,6 +1687,32 @@
     });
 
     $("submitLieBtn").addEventListener("click", submitLie);
+
+    $("editLieBtn").addEventListener("click", () => {
+      const mine = (latestRoomData && latestRoomData.lies && latestRoomData.lies[playerId] && latestRoomData.lies[playerId].text) || "";
+      editingLie = true;
+      $("lieInput").value = mine;
+      $("lieCharCount").textContent = String(mine.length);
+      if (latestRoomData) renderRoom(latestRoomData);
+      $("lieInput").focus();
+    });
+
+    $("cancelEditLieBtn").addEventListener("click", () => {
+      editingLie = false;
+      if (latestRoomData) renderRoom(latestRoomData);
+    });
+
+    $("confirmVoteBtn").addEventListener("click", async () => {
+      if (!pendingChoice || voteSending) return;
+      voteSending = true;
+      $("confirmVoteBtn").disabled = true;
+      try {
+        await castVote(pendingChoice);
+      } finally {
+        voteSending = false;
+        if (latestRoomData) renderRoom(latestRoomData);
+      }
+    });
 
     $("forceToVoteBtn").addEventListener("click", async () => {
       if (!currentRoomCode) return;
