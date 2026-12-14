@@ -794,10 +794,10 @@
             <label class="gen-check"><input type="checkbox" value="9" checked /><span>第9世代（スカーレット・バイオレット）</span></label>
           </div>
           <p class="muted" style="margin-top:8px;">ポケモンは全種類が対象です。チェックした世代のうち、そのポケモンに存在する日本語の図鑑説明文から、世代もランダムに選びます。</p>
-          <div style="margin-top:12px;">
-            <div class="muted" style="margin-bottom:6px;">世代ごとの文章サンプル（ピカチュウ）</div>
-            <div id="generationSamples" class="result-entry">サンプルを読み込み中...</div>
-          </div>
+          <details style="margin-top:12px;">
+            <summary class="muted" style="cursor:pointer; padding:6px 0;">世代ごとの文章サンプルを見る（ピカチュウ）</summary>
+            <div id="generationSamples" class="result-entry" style="margin-top:6px;">サンプルを読み込み中...</div>
+          </details>
         </div>
 
         <div class="grid-2">
@@ -917,7 +917,7 @@
             <div class="result-entry" style="border-color:#64748b; margin-bottom:12px;">
               <strong style="color:var(--accent-yellow);"><span id="writingSampleTitle">文章の雰囲気サンプル</span></strong>
               <p id="writingSampleText" style="margin-top:6px;">サンプルを表示します。</p>
-              <p class="muted" style="margin-top:6px;">※ 書き方の参考用に作成した創作例です。実際の図鑑説明文ではありません。</p>
+              <p class="muted" style="margin-top:6px;">※ 書き方の参考用に、ピカチュウの実際の図鑑説明文を表示しています（ピカチュウはお題に出ません）。</p>
             </div>
             <p id="editingNotice" class="muted hidden" style="margin-bottom: 8px; color: var(--accent-yellow);">
               ✏️ 書き直し中は「未提出」として扱われます。再送信すると提出済みに戻ります。
@@ -1220,6 +1220,9 @@
       return byCategory;
     }
 
+    // お題に出さないポケモン（図鑑番号）：25 = ピカチュウ（サンプル文がピカチュウの内容のため）
+    const EXCLUDED_SPECIES_IDS = new Set(["25"]);
+
     async function pickNextPrompt(usedIds = [], generationChoice = "all") {
       const allSpecies = await speciesListPromise;
       const selected = parseGenerationChoice(generationChoice);
@@ -1231,7 +1234,7 @@
       }
       for (const item of candidates) {
         const id = item.url.match(/\/pokemon-species\/(\d+)\//)?.[1];
-        if (!id || used.has(id)) continue;
+        if (!id || used.has(id) || EXCLUDED_SPECIES_IDS.has(id)) continue;
         const species = await getSpecies(item.url);
         const descriptions = japaneseDescriptions(species);
         const eligible = Object.keys(descriptions).filter((c) => selected.has(c));
@@ -1254,31 +1257,44 @@
       throw new Error("選択した世代の日本語図鑑説明文が見つかりませんでした。世代の選択を変更してください。");
     }
 
-    // 世代ごとの文章の雰囲気を示す創作サンプル。
+    // 世代ごとの文章の雰囲気を示すサンプル（ピカチュウの実際の図鑑説明文）。
+    // ピカチュウは出題から除外しているので、答えのヒントにはならない。
     // API側の日本語データ有無に左右されず、ロビーと入力画面の両方で必ず表示する。
     const GENERATION_STYLE_SAMPLES = {
-      1: "からだに でんきを ためる。おどろくと しっぽの さきから ほうでんする。",
-      2: "よるに なると すあなから でてくる。なかまと あつまって ひかりを ともしあう。",
-      3: "ほほの ふくろに ためた でんきを つかい、まわりの くうきを しんどうさせる。",
-      4: "とくべつな はねで くうきの ながれを よみ、とおくの できごとを さっちする。",
-      5: "はげしく こうふんすると からだから ひかりが あふれ、まわりの ものを つつみこむ。",
-      6: "昔から森の守り神として伝えられ、姿を見た者には幸いが訪れる。",
-      7: "すみかの地域によって体の色や性質が少しずつ異なっている。",
-      8: "体内に宿したエネルギーを炎に変えて放ち、敵を押し戻す。",
-      9: "頭の角で地面の揺れを感じ、遠くにいる仲間へ知らせる。"
+      1: "ほっぺたの りょうがわにちいさい でんきぶくろを もつ。ピンチのときに ほうでんする。",
+      2: "かたい きのみも でんげきでやいて やわらかくしてからたべる ちえをもちあわせている",
+      3: "はじめて みる ものには でんげきを あてる。くろこげの きのみが おちていたら それはでんげきの つよさを まちがえた しょうこだよ。",
+      4: "もりの なかで なかまと くらす。ほっぺたの りょうがわにあるでんきぶくろに でんきを ためる。",
+      5: "よわった なかまの ピカチュウにでんきをながし ショックをあたえてげんきを わけることも ある。",
+      6: "尻尾を立ててまわりの様子を探っているとときどき雷が尻尾に落ちてくる。",
+      7: "たくさんのピカチュウを集め発電所を造る計画が最近発表された。",
+      8: "つくる電気が強力なピカチュウほどほっぺの袋は軟らかくよく伸びるぞ。",
+      9: "両頬には電気を溜めこむ袋がある。怒ると溜めこんだ電気を一気に放ってくる。"
+    };
+    // サンプルの出典ソフト（ロビーの一覧に表示）
+    const GENERATION_SAMPLE_SOFTS = {
+      1: "赤",
+      2: "金",
+      3: "ルビー",
+      4: "ダイヤモンド",
+      5: "ブラック",
+      6: "X",
+      7: "サン",
+      8: "ソード",
+      9: "スカーレット"
     };
 
     // Legends アルセウスは、古めかしい文語調の特殊な文体（短い文で、「〜なり」「〜す」「〜し」などで終わる）
     const LEGENDS_SOFT_NAME = "Legends アルセウス";
     const LEGENDS_STYLE_SAMPLE =
-      "水辺の岩場に巣を築きし小さき獣なり。夜になれば尾の先に光を灯し仲間に居場所を知らす。";
+      "頬に電気を溜めし袋を有す。森林を棲み処とし硬き木の実は電撃で焼き食べる知恵者なり。";
 
     function renderGenerationSamples() {
       const target = $("generationSamples");
       // 第8世代 → Legends アルセウス → 第9世代 の順に並べる
       const rows = [];
       Object.entries(GENERATION_STYLE_SAMPLES).forEach(([gen, sample]) => {
-        rows.push([`第${gen}世代`, sample]);
+        rows.push([`第${gen}世代（${GENERATION_SAMPLE_SOFTS[gen]}）`, sample]);
         if (Number(gen) === 8) rows.push([LEGENDS_SOFT_NAME, LEGENDS_STYLE_SAMPLE]);
       });
       target.innerHTML = rows.map(([label, sample]) => `
@@ -1302,7 +1318,7 @@
     }
 
     // ★ バージョン表記：ここに好きな値を入れると、画面上部のタイトル下に表示されます（空なら非表示）
-    const APP_VERSION = "0.90";
+    const APP_VERSION = "";
 
     // アイコンは参加時に自動で割り当てられます（同じ部屋では重複しないように選ばれます）
     const AVATARS = [
