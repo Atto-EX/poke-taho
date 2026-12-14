@@ -230,6 +230,7 @@
 
     /* スマホで自動ズームされないよう font-size: 16px を確保 */
     input[type="text"],
+    input[type="password"],
     textarea,
     select {
       width: 100%;
@@ -256,6 +257,7 @@
     }
 
     input[type="text"]:focus,
+    input[type="password"]:focus,
     textarea:focus,
     select:focus {
       outline: none;
@@ -330,6 +332,10 @@
       color: #052e16;
     }
 
+    .btn-danger {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #450a0a;
+    }
     .btn-warning {
       background: linear-gradient(180deg, #fde047 0%, #eab308 100%);
       color: #1c1917;
@@ -532,6 +538,15 @@
     .result-entry.real {
       border-color: var(--accent-green);
       background: rgba(20, 83, 45, 0.35);
+    }
+
+    .poke-img {
+      display: block;
+      width: 160px;
+      height: 160px;
+      max-width: 60%;
+      margin: 0 auto 6px;
+      object-fit: contain;
     }
 
     .preset-row {
@@ -837,6 +852,18 @@
             </button>
           </div>
         </div>
+
+        <details class="card">
+          <summary class="muted" style="cursor: pointer;">管理者メニュー</summary>
+          <div style="margin-top: 10px;">
+            <label for="adminPasswordInput">管理者パスワード</label>
+            <input id="adminPasswordInput" type="password" autocomplete="off" />
+            <button id="adminDissolveBtn" class="btn-danger" style="width: 100%; margin-top: 10px;" type="button">
+              全ての部屋を解散する
+            </button>
+            <p id="adminStatus" class="muted" style="margin-top: 8px;"></p>
+          </div>
+        </details>
       </section>
 
       <!-- 2. ルーム待機画面 -->
@@ -938,6 +965,7 @@
           </div>
 
           <div class="poke-banner">
+            <img id="votePokeImg" class="poke-img hidden" alt="" referrerpolicy="no-referrer" />
             <div class="poke-num" id="votePokeNum">No.000</div>
             <div class="poke-name" id="votePokeName">ポケモン名</div>
             <div class="poke-cat" id="votePokeCat">ぶんるい</div>
@@ -1119,11 +1147,16 @@
     }
 
     function japaneseName(species) {
-      return species.names?.find(n => n.language.name === "ja-Hrkt")?.name || species.names?.find(n => n.language.name === "ja")?.name || species.name;
+      return species.names?.find(n => isLang(n, "ja-hrkt"))?.name || species.names?.find(n => isLang(n, "ja"))?.name || species.name;
     }
 
     function japaneseGenus(species) {
-      return species.genera?.find(n => n.language.name === "ja-Hrkt")?.genus || species.genera?.find(n => n.language.name === "ja")?.genus || "ポケモン";
+      return species.genera?.find(n => isLang(n, "ja-hrkt"))?.genus || species.genera?.find(n => isLang(n, "ja"))?.genus || "ポケモン";
+    }
+
+    // 言語名を大文字小文字を区別せずに比較する
+    function isLang(item, lang) {
+      return String(item && item.language && item.language.name).toLowerCase() === lang;
     }
 
     // 全角数字を半角数字に統一する
@@ -1158,7 +1191,9 @@
     function japaneseDescriptions(species) {
       const byCategory = {};
       for (const entry of (species.flavor_text_entries || [])) {
-        if (!["ja", "ja-Hrkt"].includes(entry.language.name)) continue;
+        // PokeAPIの言語名は「ja-Hrkt」「ja-hrkt」のように表記がぶれるため、小文字にそろえて比較する
+        const langName = String(entry.language.name).toLowerCase();
+        if (langName !== "ja" && langName !== "ja-hrkt") continue;
         const cat = categoryOfVersion(entry.version.name);
         if (!cat) continue;
         const gen = generationOfCategory(cat);
@@ -1168,7 +1203,7 @@
           text = fixDigits(entry.flavor_text.replace(/[\n\f\r]+/g, " ").replace(/\s+/g, " ").trim());
         } else {
           // 第6世代以降：漢字表記（ja）のみ使用し、空白は全て削除
-          if (entry.language.name !== "ja") continue;
+          if (langName !== "ja") continue;
           text = fixDigits(entry.flavor_text.replace(/[\s\u3000\u00a0]+/g, ""));
         }
         if (!text) continue;
@@ -1267,7 +1302,7 @@
     }
 
     // ★ バージョン表記：ここに好きな値を入れると、画面上部のタイトル下に表示されます（空なら非表示）
-    const APP_VERSION = "";
+    const APP_VERSION = "0.90";
 
     // アイコンは参加時に自動で割り当てられます（同じ部屋では重複しないように選ばれます）
     const AVATARS = [
@@ -1343,6 +1378,79 @@
     function getNickname() {
       const val = $("nicknameInput").value.trim();
       return val || "トレーナー";
+    }
+
+    // ---- 投票画面のポケモン画像（公式イラスト → 失敗したらドット絵 → それも失敗したら非表示）----
+    function showPokemonImage(id) {
+      const img = $("votePokeImg");
+      if (!id || img.dataset.pid === String(id)) return;
+      img.dataset.pid = String(id);
+      img.dataset.fallback = "";
+      img.classList.remove("hidden");
+      img.alt = "";
+      img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+    }
+
+    function initPokemonImage() {
+      const img = $("votePokeImg");
+      img.addEventListener("error", () => {
+        if (!img.dataset.fallback) {
+          img.dataset.fallback = "1";
+          img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${img.dataset.pid}.png`;
+        } else {
+          img.classList.add("hidden");
+        }
+      });
+    }
+
+    // ---- 管理者メニュー：全部屋の解散 ----
+    // 管理者パスワードは、ファイルに直接書かず、ソルト付きSHA-256のハッシュ値で照合します。
+    // パスワードを変える場合は、ブラウザのコンソールで次を実行して出た値を、下の ADMIN_PASSWORD_HASH に貼り付けてください：
+    //   crypto.subtle.digest("SHA-256", new TextEncoder().encode(ADMIN_SALT + "新しいパスワード")).then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("")))
+    // 注意：このファイルを開ける人には見えるため、簡易的な誤操作防止です（厳密な保護にはFirebaseのルール設定が必要です）。
+    const ADMIN_SALT = "pokedex-tahoiya-admin:";
+    const ADMIN_PASSWORD_HASH = "6ba5a72d829ed2ad20ac2cdabf37adf7734824f41ba90f947e0f722ae6df16e4";
+
+    async function sha256Hex(text) {
+      if (!window.crypto || !window.crypto.subtle) {
+        throw new Error("このブラウザ・環境ではハッシュ計算を使えません（https または localhost で開いてください）。");
+      }
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+      return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
+    }
+
+    function initAdminMenu() {
+      const status = (msg, ok) => {
+        const el = $("adminStatus");
+        el.textContent = msg;
+        el.style.color = ok ? "var(--accent-green)" : "var(--accent-yellow)";
+      };
+      $("adminDissolveBtn").addEventListener("click", async () => {
+        try {
+          const hash = await sha256Hex(ADMIN_SALT + $("adminPasswordInput").value);
+          if (hash !== ADMIN_PASSWORD_HASH) {
+            status("パスワードが違います。", false);
+            return;
+          }
+        } catch (err) {
+          status(err.message, false);
+          return;
+        }
+        if (!confirm("全ての部屋を解散します。参加中の人も全員退出になります。よろしいですか？")) return;
+        const btn = $("adminDissolveBtn");
+        btn.disabled = true;
+        try {
+          const snap = await withTimeout(db.ref("rooms").get());
+          const count = snap.exists() ? Object.keys(snap.val() || {}).length : 0;
+          await withTimeout(db.ref("rooms").remove());
+          $("adminPasswordInput").value = "";
+          status(`${count}部屋を解散しました。`, true);
+        } catch (err) {
+          status("解散に失敗しました: " + err.message, false);
+        } finally {
+          btn.disabled = false;
+        }
+      });
     }
 
     // ---- 出題する世代のチェックボックスとプリセット ----
@@ -1854,6 +1962,7 @@
         $("votingProgressText").textContent = `投票: ${votedCount} / ${playerList.length}`;
         $("votePokeNum").textContent = prompt.no;
         $("votePokeName").textContent = prompt.name;
+        showPokemonImage(prompt.id);
         $("votePokeCat").textContent = promptCatLine(prompt);
 
         const choices = [{ id: "real", text: fixDigits(prompt.dex), isOwn: false }];
@@ -2175,6 +2284,8 @@
 
     initVersionLabel();
     initGenerationChecks();
+    initPokemonImage();
+    initAdminMenu();
     renderGenerationSamples();
   </script>
 </body>
