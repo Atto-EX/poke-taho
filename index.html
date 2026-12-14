@@ -549,6 +549,36 @@
       object-fit: contain;
     }
 
+    .handicap-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 640px) {
+      .handicap-box {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .type-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .type-chip {
+      display: inline-block;
+      padding: 3px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+
     .preset-row {
       display: flex;
       flex-wrap: wrap;
@@ -888,6 +918,11 @@
             <div id="waitingPlayerList" class="player-list"></div>
           </div>
 
+          <div style="margin-top: 16px;">
+            <div class="muted" style="margin-bottom: 6px;">🎓 ハンデ設定（自分の画面だけに表示されます）</div>
+            <div class="handicap-box" data-handicap></div>
+          </div>
+
           <div style="margin-top: 18px;">
             <button id="startGameBtn" class="btn-warning" style="width: 100%;" type="button">
               全員でゲーム開始！（GM不要）
@@ -908,10 +943,17 @@
           </div>
 
           <div class="poke-banner">
+            <img id="writePokeImg" class="poke-img hidden" alt="" referrerpolicy="no-referrer" />
             <div class="poke-num" id="writePokeNum">No.000</div>
             <div class="poke-name" id="writePokeName">ポケモン名</div>
             <div class="poke-cat" id="writePokeCat">ぶんるい</div>
+            <div id="writePokeTypes" class="type-row hidden"></div>
           </div>
+
+          <details style="margin-bottom: 10px;">
+            <summary class="muted" style="cursor: pointer; padding: 4px 0;">🎓 ハンデ（画像・タイプを見る）</summary>
+            <div class="handicap-box" data-handicap style="margin-top: 6px;"></div>
+          </details>
 
           <div id="writeFormArea">
             <div class="result-entry" style="border-color:#64748b; margin-bottom:12px;">
@@ -1243,6 +1285,15 @@
         const gen = generationOfCategory(cat);
         // 同じ世代でソフトごとに文章が違う場合は、どれか1つをランダムに選ぶ
         const picked = descriptions[cat][Math.floor(Math.random() * descriptions[cat].length)];
+        // ハンデ機能用に、タイプも取得しておく（取得できなくても出題は続ける）
+        let types = [];
+        try {
+          const defaultUrl = species.varieties?.find((v) => v.is_default)?.pokemon?.url;
+          if (defaultUrl) {
+            const poke = await getSpecies(defaultUrl);
+            types = (poke.types || []).slice().sort((a, b) => a.slot - b.slot).map((t) => t.type.name);
+          }
+        } catch (_) {}
         return {
           id: String(species.id),
           no: `No.${String(species.id).padStart(4, "0")}`,
@@ -1250,7 +1301,8 @@
           cat: japaneseGenus(species),
           generation: gen,
           dex: picked.text,
-          version: picked.softs.join("・")
+          version: picked.softs.join("・"),
+          types
         };
       }
       if (used.size) return pickNextPrompt([], generationChoice);
@@ -1397,9 +1449,9 @@
     }
 
     // ---- 投票画面のポケモン画像（公式イラスト → 失敗したらドット絵 → それも失敗したら非表示）----
-    function showPokemonImage(id) {
-      const img = $("votePokeImg");
-      if (!id || img.dataset.pid === String(id)) return;
+    function showPokemonImage(img, id) {
+      if (!id) return;
+      if (img.dataset.pid === String(id) && !img.classList.contains("hidden")) return;
       img.dataset.pid = String(id);
       img.dataset.fallback = "";
       img.classList.remove("hidden");
@@ -1407,16 +1459,72 @@
       img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
     }
 
+    function hidePokemonImage(img) {
+      if (img.classList.contains("hidden")) return;
+      img.classList.add("hidden");
+      img.dataset.pid = "";
+      img.removeAttribute("src");
+    }
+
     function initPokemonImage() {
-      const img = $("votePokeImg");
-      img.addEventListener("error", () => {
-        if (!img.dataset.fallback) {
-          img.dataset.fallback = "1";
-          img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${img.dataset.pid}.png`;
-        } else {
-          img.classList.add("hidden");
-        }
+      ["votePokeImg", "writePokeImg"].forEach((elId) => {
+        const img = $(elId);
+        img.addEventListener("error", () => {
+          if (!img.dataset.pid) return;
+          if (!img.dataset.fallback) {
+            img.dataset.fallback = "1";
+            img.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${img.dataset.pid}.png`;
+          } else {
+            img.classList.add("hidden");
+          }
+        });
       });
+    }
+
+    // ---- ハンデ（入力フェーズで、自分だけ画像・タイプを見られる）----
+    const TYPE_NAMES_JA = {
+      normal: "ノーマル", fire: "ほのお", water: "みず", electric: "でんき", grass: "くさ", ice: "こおり",
+      fighting: "かくとう", poison: "どく", ground: "じめん", flying: "ひこう", psychic: "エスパー", bug: "むし",
+      rock: "いわ", ghost: "ゴースト", dragon: "ドラゴン", dark: "あく", steel: "はがね", fairy: "フェアリー"
+    };
+    const TYPE_COLORS = {
+      normal: "#9099a1", fire: "#ff9c54", water: "#4d90d5", electric: "#f3c20f", grass: "#63bc5a", ice: "#74cec0",
+      fighting: "#ce416b", poison: "#ab6ac8", ground: "#d97746", flying: "#8fa8dd", psychic: "#f97176", bug: "#90c12c",
+      rock: "#c7b78b", ghost: "#5269ac", dragon: "#0a6dc4", dark: "#5a5465", steel: "#5a8ea2", fairy: "#ec8fe6"
+    };
+
+    function renderTypeChips(types) {
+      return types
+        .map((t) => `<span class="type-chip" style="background:${TYPE_COLORS[t] || "#64748b"};">${escapeHtml(TYPE_NAMES_JA[t] || t)}</span>`)
+        .join("");
+    }
+
+    function initHandicapControls() {
+      document.querySelectorAll("[data-handicap]").forEach((box) => {
+        box.innerHTML = `
+          <label class="gen-check"><input type="checkbox" class="handicap-image" /><span>🖼 ポケモンの画像を見る</span></label>
+          <label class="gen-check"><input type="checkbox" class="handicap-type" /><span>🔥 タイプを見る</span></label>
+        `;
+        box.addEventListener("change", async (ev) => {
+          if (!roomRef) return;
+          const handicap = {
+            image: box.querySelector(".handicap-image").checked,
+            type: box.querySelector(".handicap-type").checked
+          };
+          try {
+            await roomRef.child("players/" + playerId + "/handicap").set(handicap);
+          } catch (err) {
+            showError("ハンデ設定の保存に失敗しました: " + err.message);
+          }
+        });
+      });
+    }
+
+    // DBの値を、全てのハンデのチェックボックスに反映する
+    function syncHandicapControls(handicap) {
+      const h = handicap || {};
+      document.querySelectorAll(".handicap-image").forEach((el) => { el.checked = Boolean(h.image); });
+      document.querySelectorAll(".handicap-type").forEach((el) => { el.checked = Boolean(h.type); });
     }
 
     // ---- 管理者メニュー：全部屋の解散 ----
@@ -1907,6 +2015,8 @@
     function renderRoom(room) {
       const players = room.players || {};
       const playerList = Object.values(players).sort((a, b) => (b.score || 0) - (a.score || 0));
+      const myHandicap = (players[playerId] && players[playerId].handicap) || {};
+      syncHandicapControls(myHandicap);
 
       if (room.phase !== lastPhase || room.round !== lastRound) {
         editingLie = false;
@@ -1953,6 +2063,23 @@
         $("writePokeNum").textContent = prompt.no;
         $("writePokeName").textContent = prompt.name;
         $("writePokeCat").textContent = promptCatLine(prompt);
+
+        // ハンデ：自分が選んだ時だけ、画像・タイプを表示する
+        if (myHandicap.image) {
+          showPokemonImage($("writePokeImg"), prompt.id);
+        } else {
+          hidePokemonImage($("writePokeImg"));
+        }
+        const typeRow = $("writePokeTypes");
+        if (myHandicap.type) {
+          typeRow.innerHTML = Array.isArray(prompt.types) && prompt.types.length
+            ? renderTypeChips(prompt.types)
+            : '<span class="muted">タイプ情報なし</span>';
+          typeRow.classList.remove("hidden");
+        } else {
+          typeRow.classList.add("hidden");
+          typeRow.innerHTML = "";
+        }
         renderWritingSample(prompt.generation || 1, prompt.version);
 
         // 書き直し中は提出を取り下げている（未提出扱い）ので、入力フォームを表示する
@@ -1978,7 +2105,7 @@
         $("votingProgressText").textContent = `投票: ${votedCount} / ${playerList.length}`;
         $("votePokeNum").textContent = prompt.no;
         $("votePokeName").textContent = prompt.name;
-        showPokemonImage(prompt.id);
+        showPokemonImage($("votePokeImg"), prompt.id);
         $("votePokeCat").textContent = promptCatLine(prompt);
 
         const choices = [{ id: "real", text: fixDigits(prompt.dex), isOwn: false }];
@@ -2301,6 +2428,7 @@
     initVersionLabel();
     initGenerationChecks();
     initPokemonImage();
+    initHandicapControls();
     initAdminMenu();
     renderGenerationSamples();
   </script>
